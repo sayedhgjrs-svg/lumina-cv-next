@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
-import { Download, ChevronLeft, ChevronRight, Sparkles, Check } from "lucide-react";
+import { Download, ChevronLeft, ChevronRight, Sparkles, Check, Maximize2, X, Eye } from "lucide-react";
 import { useLang } from "@/components/Providers";
 
 const init = {
@@ -29,6 +29,7 @@ export default function Builder() {
   const [mode, setMode] = useState("exp");
   const [tpl, setTpl] = useState(1);
   const [c, setC] = useState(colors[0]);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const carouselRef = useRef(null);
 
   const templates = [
@@ -41,6 +42,41 @@ export default function Builder() {
     { id: 7, name: L("إبداعي ناعم", "Creative Tint"), desc: L("خلفية جانبية", "Soft Accent") },
     { id: 8, name: L("مكثف شامل", "Compact Pro"), desc: L("صفحة واحدة", "Dense Layout") }
   ];
+
+  // بيانات نموذجية ذكية تظهر فقط إذا كان الحقل فارغاً ليرى الزائر شكل القالب فوراً
+  const sample = {
+    name: L("أحمد محمود العلي", "Alex Morgan"),
+    title: L("مطور واجهات أمامية وتجربة مستخدم", "Senior Frontend & UI Developer"),
+    email: "alex.morgan@email.com",
+    phone: "+20 100 123 4567",
+    summary: L(
+      "متخصص بخبرة تزيد عن 4 سنوات في بناء تطبيقات الويب السريعة والمتجاوبة وتحسين تجربة المستخدم ورفع كفاءة الأداء.",
+      "Results-driven professional with 4+ years of experience building scalable web applications and intuitive user interfaces."
+    ),
+    exp: L(
+      "مطور واجهات أول — شركة تقنية المستقبل (2023 - الآن)\nمطور ويب — استوديو الإبداع الرقمي (2021 - 2023)",
+      "Senior Frontend Developer — Future Tech (2023 - Present)\nWeb Developer — Digital Studio (2021 - 2023)"
+    ),
+    edu: L("بكالوريوس علوم الحاسب — جامعة القاهرة (2020)", "B.Sc. in Computer Science — Cairo University (2020)"),
+    skills: L("React, Next.js, Tailwind CSS, UI/UX, Git, TypeScript", "React, Next.js, Tailwind CSS, UI/UX, Git, TypeScript"),
+    projects: L("منصة Lumina CV لبناء السير الذاتية الذكية\nتطبيق إدارة المهام السحابي للفرق", "Lumina CV Smart Resume Builder\nCloud Team Task Management App"),
+    activities: L("قائد فريق المطورين الطلابي بالجامعة", "Lead Organizer at University Tech Club"),
+    volunteer: L("مدرب تطوعي في مبادرة تعليم البرمجة للمبتدئين", "Volunteer Coding Mentor for Beginners"),
+    courses: L("شهادة تطوير الويب الاحترافية — Meta\nأساسيات تصميم تجربة المستخدم — Google", "Meta Front-End Developer Certificate\nGoogle UX Design Specialization")
+  };
+
+  const hasAnyInput = Object.values(d).some((val) => val.trim() !== "");
+  const viewData = hasAnyInput ? d : sample;
+
+  const selectTemplate = (id, index) => {
+    setTpl(id);
+    if (carouselRef.current) {
+      const card = carouselRef.current.children[index];
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+    }
+  };
 
   const scrollCarousel = (dir) => {
     if (!carouselRef.current) return;
@@ -81,13 +117,13 @@ export default function Builder() {
     window.print();
   };
 
-  const skillList = d.skills
+  const skillList = viewData.skills
     .split(/[,،\n]/)
     .map((s) => s.trim())
     .filter(Boolean);
 
   const renderSection = ([k, t], compact = false) => {
-    if (!d[k]) return null;
+    if (!viewData[k]) return null;
     return (
       <section key={k} className={compact ? "mb-3" : "mb-4"}>
         <h3
@@ -103,7 +139,7 @@ export default function Builder() {
           {t}
         </h3>
         {k === "summary" ? (
-          <p className={`${compact ? "text-xs" : "text-sm"} leading-relaxed`}>{d[k]}</p>
+          <p className={`${compact ? "text-xs" : "text-sm"} leading-relaxed`}>{viewData[k]}</p>
         ) : k === "skills" && (tpl === 6 || tpl === 3 || tpl === 7) ? (
           <div className="flex flex-wrap gap-1.5 mt-1">
             {skillList.map((sk, idx) => (
@@ -117,10 +153,10 @@ export default function Builder() {
             ))}
           </div>
         ) : k === "skills" ? (
-          <p className={compact ? "text-xs" : "text-sm"}>{d[k]}</p>
+          <p className={compact ? "text-xs" : "text-sm"}>{viewData[k]}</p>
         ) : (
           <ul className={`${compact ? "text-xs" : "text-sm"} list-disc ps-5 space-y-0.5`}>
-            {lines(d[k]).map((x, i) => (
+            {lines(viewData[k]).map((x, i) => (
               <li key={i}>{x}</li>
             ))}
           </ul>
@@ -154,234 +190,62 @@ export default function Builder() {
   const mainSecs = secs.filter(([k]) => !sideKeys.includes(k));
   const sideSecs = secs.filter(([k]) => sideKeys.includes(k));
 
-  return (
-    <div className="grid lg:grid-cols-2 gap-6">
-      {/* Control Panel */}
-      <div className="glass p-5 space-y-4 print:hidden">
-        <div className="flex gap-2">
-          {[
-            ["exp", L("ذو خبرة", "Experienced")],
-            ["grad", L("حديث تخرج / طالب", "Fresh grad / student")]
-          ].map(([m, t]) => (
-            <button
-              key={m}
-              onClick={() => {
-                setMode(m);
-                if (m === "grad") setTpl(5);
-              }}
-              className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${mode === m ? "btn" : "glass"}`}
-            >
-              {t}
-            </button>
-          ))}
+  // مكون الورقة القابل لإعادة الاستخدام في المعاينة الجانبية وملء الشاشة
+  const CVSheet = ({ isModal = false }) => (
+    <div
+      id={isModal ? undefined : "cv-preview"}
+      dir={ar ? "rtl" : "ltr"}
+      className={`relative bg-white text-slate-800 rounded-xl shadow-2xl aspect-[210/297] w-full overflow-hidden transition-all duration-300 ${
+        isTwoCol ? "p-0" : tpl === 8 ? "p-6" : "p-8"
+      }`}
+      style={tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}}
+    >
+      {/* شارة توضيحية أن البيانات افتراضية قبل الكتابة */}
+      {!hasAnyInput && (
+        <div className="print:hidden absolute bottom-3 inset-x-0 flex justify-center pointer-events-none z-20">
+          <span className="bg-slate-900/80 text-white text-[11px] px-3 py-1 rounded-full backdrop-blur-sm shadow">
+            {L("معاينة تجريبية — ابدأ الكتابة لتظهر بياناتك", "Sample Preview — Start typing your details")}
+          </span>
         </div>
+      )}
 
-        {/* Interactive Smooth Template Carousel */}
-        <div id="templates" className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold flex items-center gap-1 opacity-90">
-              <Sparkles size={14} className="text-cyan2" />
-              {L("اختر القالب (اسحب للتنقل بين 8 قوالب)", "Choose Template (Scroll 8 designs)")}
-            </span>
-            <div className="flex gap-1">
-              <button onClick={() => scrollCarousel(-1)} className="glass p-1 rounded-md hover:border-cyan2">
-                {ar ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-              </button>
-              <button onClick={() => scrollCarousel(1)} className="glass p-1 rounded-md hover:border-cyan2">
-                {ar ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={carouselRef}
-            className="flex gap-2.5 overflow-x-auto pb-2 snap-x scroll-smooth no-scrollbar"
-          >
-            {templates.map((t) => {
-              const active = tpl === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTpl(t.id)}
-                  className={`snap-center shrink-0 w-36 p-2.5 rounded-xl text-start transition-all duration-300 border ${
-                    active
-                      ? "bg-white/15 border-cyan2 scale-[1.03] shadow-lg"
-                      : "glass border-white/10 opacity-75 hover:opacity-100"
-                  }`}
-                >
-                  {/* Mini Visual Skeleton Preview */}
-                  <div className="h-14 w-full bg-white rounded-md p-1.5 mb-2 flex flex-col gap-1 overflow-hidden relative">
-                    {t.id === 2 && <div className="h-3 w-full rounded-xs" style={{ background: c }} />}
-                    {(t.id === 3 || t.id === 7) ? (
-                      <div className="grid grid-cols-3 gap-1 h-full">
-                        <div className="col-span-1 rounded-xs h-full" style={{ background: t.id === 3 ? c : `${c}30` }} />
-                        <div className="col-span-2 space-y-1 pt-0.5">
-                          <div className="h-1.5 w-3/4 bg-slate-300 rounded" />
-                          <div className="h-1 w-full bg-slate-200 rounded" />
-                          <div className="h-1 w-5/6 bg-slate-200 rounded" />
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="h-2 w-1/2 rounded" style={{ background: c }} />
-                        <div className="h-1 w-full bg-slate-200 rounded" />
-                        <div className="h-1 w-4/5 bg-slate-200 rounded" />
-                        <div className="h-1 w-2/3 bg-slate-200 rounded" />
-                      </>
-                    )}
-                    {active && (
-                      <span
-                        className="absolute bottom-1 end-1 w-4 h-4 rounded-full text-white flex items-center justify-center"
-                        style={{ background: c }}
-                      >
-                        <Check size={10} />
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs font-bold truncate">{t.name}</p>
-                  <p className="text-[10px] opacity-70 truncate">{t.desc}</p>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Color Palette */}
-          <div className="flex items-center gap-2 pt-1">
-            <span className="text-xs opacity-75">{L("اللون:", "Color:")}</span>
-            {colors.map((x) => (
-              <button
-                key={x}
-                onClick={() => setC(x)}
-                style={{ background: x }}
-                className={`h-6 w-6 rounded-full transition-transform ${c === x ? "ring-2 ring-white scale-110" : "opacity-80 hover:opacity-100"}`}
-              />
-            ))}
-          </div>
-        </div>
-        {/* Inputs */}
-        <label className="btn cursor-pointer w-fit text-sm">
-          {L("رفع صورة شخصية", "Upload photo")}
-          <input
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const r = new FileReader();
-              r.onload = () => setPh(String(r.result));
-              r.readAsDataURL(f);
+      {isTwoCol ? (
+        <div className="grid grid-cols-3 h-full">
+          <aside
+            className="col-span-1 p-5 flex flex-col gap-4"
+            style={{
+              backgroundColor: tpl === 3 ? c : `${c}15`,
+              color: tpl === 3 ? "#ffffff" : "#1e293b"
             }}
-          />
-        </label>
-
-        {fld("name", L("الاسم الكامل", "Full name"))}
-        {fld("title", L("المسمى الوظيفي / التخصص", "Title / field"))}
-        <div className="grid grid-cols-2 gap-2">
-          {fld("email", L("البريد الإلكتروني", "Email"))}
-          {fld("phone", L("رقم الهاتف", "Phone"))}
-        </div>
-
-        {secs.map(([k, t]) =>
-          fld(
-            k,
-            t + (k === "summary" || k === "skills" ? "" : ` (${L("سطر لكل بند", "one item per line")})`),
-            k === "skills" ? 2 : 3
-          )
-        )}
-
-        <button onClick={download} className="btn w-full justify-center">
-          <Download size={16} />
-          {L("تحميل السيرة الذاتية PDF", "Download PDF")}
-        </button>
-      </div>
-
-      {/* Live CV Preview */}
-      <div
-        id="cv-preview"
-        dir={ar ? "rtl" : "ltr"}
-        className={`relative bg-white text-slate-800 rounded-xl shadow-2xl aspect-[210/297] lg:sticky lg:top-20 lg:self-start overflow-hidden transition-all duration-300 ${
-          isTwoCol ? "p-0" : tpl === 8 ? "p-6" : "p-8"
-        }`}
-        style={tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}}
-      >
-        {isTwoCol ? (
-          <div className="grid grid-cols-3 h-full">
-            <aside
-              className="col-span-1 p-5 flex flex-col gap-4"
-              style={{
-                backgroundColor: tpl === 3 ? c : `${c}15`,
-                color: tpl === 3 ? "#ffffff" : "#1e293b"
-              }}
-            >
-              {ph && (
-                <img
-                  src={ph}
-                  alt=""
-                  className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow"
-                />
-              )}
-              <div className="text-center">
-                <h1 className="text-xl font-extrabold leading-snug">{d.name || L("اسمك هنا", "Your Name")}</h1>
-                <p className={`text-xs mt-1 ${tpl === 3 ? "text-white/90" : "font-semibold"}`} style={tpl === 7 ? { color: c } : {}}>
-                  {d.title}
-                </p>
-              </div>
-              <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>
-                {d.email && <p className="break-all">{d.email}</p>}
-                {d.phone && <p>{d.phone}</p>}
-              </div>
-              <div className={tpl === 3 ? "[&_h3]:!text-white [&_h3]:!border-white/40 [&_span]:!bg-white/20 [&_span]:!text-white" : ""}>
-                {sideSecs.map((s) => renderSection(s, true))}
-              </div>
-            </aside>
-            <div className="col-span-2 p-6 overflow-y-auto">
-              {mainSecs.map((s) => renderSection(s, false))}
-            </div>
-          </div>
-        ) : (
-          <>
+          >
             {ph && (
               <img
                 src={ph}
                 alt=""
-                className="absolute top-6 end-6 h-24 w-24 rounded-full object-cover border-4 border-white shadow z-10"
+                className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow"
               />
             )}
-
-            {tpl === 2 ? (
-              <header className="-m-8 mb-6 p-8 text-white" style={{ background: c }}>
-                <h1 className="text-3xl font-extrabold">{d.name || L("اسمك هنا", "Your Name")}</h1>
-                <p className="text-white/90 font-medium">{d.title}</p>
-                <p className="text-sm text-white/80 mt-1">{[d.email, d.phone].filter(Boolean).join(" · ")}</p>
-              </header>
-            ) : (
-              <header
-                className="mb-5"
-                style={
-                  tpl === 5
-                    ? { borderInlineStart: `8px solid ${c}`, paddingInlineStart: 12 }
-                    : tpl === 4
-                    ? { textAlign: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 14 }
-                    : {}
-                }
-              >
-                <h1 className="text-3xl font-extrabold" style={{ color: tpl === 1 ? "#0f172a" : c }}>
-                  {d.name || L("اسمك هنا", "Your Name")}
-                </h1>
-                <p className="font-semibold" style={{ color: c }}>
-                  {d.title}
-                </p>
-                <p className="text-sm text-slate-500 mt-0.5">{[d.email, d.phone].filter(Boolean).join(" · ")}</p>
-              </header>
-            )}
-
-            {secs.map((s) => renderSection(s, tpl === 8))}
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-
+            <div className="text-center">
+              <h1 className="text-xl font-extrabold leading-snug">{viewData.name}</h1>
+              <p className={`text-xs mt-1 ${tpl === 3 ? "text-white/90" : "font-semibold"}`} style={tpl === 7 ? { color: c } : {}}>
+                {viewData.title}
+              </p>
+            </div>
+            <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>
+              {viewData.email && <p className="break-all">{viewData.email}</p>}
+              {viewData.phone && <p>{viewData.phone}</p>}
+            </div>
+            <div className={tpl === 3 ? "[&_h3]:!text-white [&_h3]:!border-white/40 [&_span]:!bg-white/20 [&_span]:!text-white" : ""}>
+              {sideSecs.map((s) => renderSection(s, true))}
+            </div>
+          </aside>
+          <div className="col-span-2 p-6 overflow-y-auto">
+            {mainSecs.map((s) => renderSection(s, false))}
+          </div>
+        </div>
+      ) : (
+        <>
+          {ph && (
+            <img
+              src={ph}
+              alt=""
