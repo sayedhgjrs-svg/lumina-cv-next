@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Wrench, X, FileText, Image as ImageIcon, QrCode, CheckCircle, DollarSign, Calculator, Sparkles, Mail } from "lucide-react";
+import { LayoutGrid, X, FileText, Image as ImageIcon, QrCode, CheckCircle, DollarSign, Calculator, Sparkles, Mail } from "lucide-react";
 import { useLang } from "@/components/Providers";
 
 export default function FloatingTools() {
@@ -27,15 +27,15 @@ export default function FloatingTools() {
   };
 
   return (
-    <div className={`fixed bottom-6 ${ar ? "left-6" : "right-6"} z-50 flex flex-col items-center`}>
-      <div className={`flex flex-col gap-2.5 mb-3 transition-all duration-300 ${open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-6 pointer-events-none"}`}>
+    <div className={`fixed bottom-5 ${ar ? "left-5 items-start" : "right-5 items-end"} z-50 flex flex-col`}>
+      <div className={`flex flex-col gap-2 mb-3 transition-all duration-300 ${open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-6 pointer-events-none"}`}>
         {quickTools.map((t, idx) => (
           <button
             key={idx}
             onClick={() => goTool(t.tab)}
             title={t.label}
-            className="group flex items-center gap-2 glass px-3 py-2 rounded-full shadow-lg hover:scale-105 hover:border-cyan2 transition-all duration-200"
-            style={{ transitionDelay: open ? `${idx * 30}ms` : "0ms" }}
+            className="group flex items-center gap-2.5 glass px-3.5 py-2 rounded-full shadow-xl hover:scale-105 hover:border-cyan2 transition-all duration-200 backdrop-blur-md"
+            style={{ transitionDelay: open ? `${idx * 25}ms` : "0ms" }}
           >
             <t.icon size={16} className="text-cyan2 shrink-0" />
             <span className="text-xs font-bold whitespace-nowrap">{t.label}</span>
@@ -46,9 +46,19 @@ export default function FloatingTools() {
       <button
         onClick={() => setOpen(!open)}
         aria-label="Quick Tools"
-        className={`w-14 h-14 rounded-full btn shadow-2xl flex items-center justify-center transition-transform duration-300 ${open ? "rotate-90" : "hover:scale-110"}`}
+        className="px-4 py-3 rounded-full btn shadow-2xl flex items-center gap-2 font-extrabold text-sm transition-transform duration-300 hover:scale-105"
       >
-        {open ? <X size={24} /> : <Wrench size={24} />}
+        {open ? (
+          <>
+            <X size={18} />
+            <span>{L("إغلاق", "Close")}</span>
+          </>
+        ) : (
+          <>
+            <LayoutGrid size={18} />
+            <span>{L("الأدوات", "Tools")}</span>
+          </>
+        )}
       </button>
     </div>
   );
