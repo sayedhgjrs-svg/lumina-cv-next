@@ -44,7 +44,7 @@ export default function Builder() {
     courses: L("شهادة تطوير الويب الاحترافية — Meta\nأساسيات تصميم تجربة المستخدم — Google", "Meta Front-End Certificate\nGoogle UX Design")
   };
 
-  const hasData = Object.values(d).some((v) => v.trim() !== "");
+  const hasData = Object.values(d).some((val) => val.trim() !== "");
   const v = hasData ? d : sample;
 
   const pickTpl = (id, idx) => {
@@ -70,53 +70,3 @@ export default function Builder() {
         : <ul className={`${sm ? "text-xs" : "text-sm"} list-disc ps-5 space-y-0.5`}>{lines(v[k]).map((x, i) => <li key={i}>{x}</li>)}</ul>}
     </section>
   );
-
-  const fld = (k, p, r) => r ? <textarea key={k} rows={r} className="inp" placeholder={p} value={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.value })} /> : <input key={k} className="inp" placeholder={p} value={d[k]} onChange={(e) => setD({ ...d, [k]: e.target.value })} />;
-
-  const twoCol = tpl === 3 || tpl === 7;
-  const sideKeys = ["edu", "skills", "courses"];
-
-  const sheet = (modal = false) => (
-    <div id={modal ? undefined : "cv-preview"} dir={ar ? "rtl" : "ltr"} className={`relative bg-white text-slate-800 rounded-xl shadow-2xl w-full overflow-hidden transition-all ${twoCol ? "p-0" : tpl === 8 ? "p-6" : "p-8"}`} style={{ aspectRatio: "210 / 297", ...(tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}) }}>
-      {!hasData && <div className="print:hidden absolute bottom-3 inset-x-0 flex justify-center pointer-events-none z-20"><span className="bg-slate-900/80 text-white text-xs px-3 py-1 rounded-full shadow">{L("معاينة تجريبية — ابدأ الكتابة لتظهر بياناتك", "Sample Preview — Start typing your details")}</span></div>}
-      {twoCol ? (
-        <div className="grid grid-cols-3 h-full">
-          <aside className="col-span-1 p-5 flex flex-col gap-4" style={{ backgroundColor: tpl === 3 ? c : `${c}15`, color: tpl === 3 ? "#fff" : "#1e293b" }}>
-            {ph && <img src={ph} alt="" className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow" />}
-            <div className="text-center"><h1 className="text-xl font-extrabold">{v.name}</h1><p className="text-xs mt-1 font-semibold" style={tpl === 7 ? { color: c } : {}}>{v.title}</p></div>
-            <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>{v.email && <p className="break-all">{v.email}</p>}{v.phone && <p>{v.phone}</p>}</div>
-            <div style={tpl === 3 ? { color: "#fff" } : {}}>{secs.filter(([k]) => sideKeys.includes(k)).map((s) => renderSec(s, true))}</div>
-          </aside>
-          <div className="col-span-2 p-6 overflow-y-auto">{secs.filter(([k]) => !sideKeys.includes(k)).map((s) => renderSec(s, false))}</div>
-        </div>
-      ) : (
-        <>
-          {ph && <img src={ph} alt="" className="absolute top-6 end-6 h-24 w-24 rounded-full object-cover border-4 border-white shadow z-10" />}
-          {tpl === 2 ? <header className="-m-8 mb-6 p-8 text-white" style={{ background: c }}><h1 className="text-3xl font-extrabold">{v.name}</h1><p className="text-white/90 font-medium">{v.title}</p><p className="text-sm text-white/80 mt-1">{[v.email, v.phone].filter(Boolean).join(" · ")}</p></header>
-            : <header className="mb-5" style={tpl === 5 ? { borderInlineStart: `8px solid ${c}`, paddingInlineStart: 12 } : tpl === 4 ? { textAlign: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 14 } : {}}><h1 className="text-3xl font-extrabold" style={{ color: tpl === 1 ? "#0f172a" : c }}>{v.name}</h1><p className="font-semibold" style={{ color: c }}>{v.title}</p><p className="text-sm text-slate-500 mt-0.5">{[v.email, v.phone].filter(Boolean).join(" · ")}</p></header>}
-          {secs.map((s) => renderSec(s, tpl === 8))}
-        </>
-      )}
-    </div>
-  );
-
-  return (
-    <div className="grid lg:grid-cols-2 gap-6">
-      <div className="glass p-5 space-y-4 print:hidden">
-        <div className="flex gap-2">
-          {[["exp", L("ذو خبرة", "Experienced")], ["grad", L("حديث تخرج / طالب", "Fresh grad / student")]].map(([m, t]) => (
-            <button key={m} onClick={() => { setMode(m); if (m === "grad") setTpl(5); }} className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition ${mode === m ? "btn" : "glass"}`}>{t}</button>
-          ))}
-        </div>
-
-        <div id="templates" className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold flex items-center gap-1.5"><Sparkles size={14} className="text-cyan2" />{L("اختر القالب", "Choose Template")}<span className="px-2 py-0.5 rounded-full bg-white/10 text-xs">{tpl}/8</span></span>
-            <div className="flex gap-1">
-              <button onClick={() => ref.current?.scrollBy({ left: ar ? 180 : -180, behavior: "smooth" })} className="glass p-1.5 rounded-lg">{ar ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}</button>
-              <button onClick={() => ref.current?.scrollBy({ left: ar ? -180 : 180, behavior: "smooth" })} className="glass p-1.5 rounded-lg">{ar ? <ChevronLeft size={15} /> : <ChevronRight size={15} />}</button>
-            </div>
-          </div>
-
-          <div ref={ref} className="flex gap-3 overflow-x-auto py-1 px-1 snap-x scroll-smooth no-scrollbar">
-            {templates.map((t, idx) => (
