@@ -28,7 +28,7 @@ export default function Builder() {
   const [ph, setPh] = useState("");
   const [mode, setMode] = useState("exp");
   const [tpl, setTpl] = useState(1);
-  const [c, setC] = useState(colors.at(0));
+  const [c, setC] = useState("#00B8A0");
   const [previewOpen, setPreviewOpen] = useState(false);
   const carouselRef = useRef(null);
 
@@ -189,18 +189,21 @@ export default function Builder() {
   const mainSecs = secs.filter(([k]) => !sideKeys.includes(k));
   const sideSecs = secs.filter(([k]) => sideKeys.includes(k));
 
-  const CVSheet = ({ isModal = false }) => (
+  const renderCVSheet = (isModal = false) => (
     <div
       id={isModal ? undefined : "cv-preview"}
       dir={ar ? "rtl" : "ltr"}
-      className={`relative bg-white text-slate-800 rounded-xl shadow-2xl aspect-[210/297] w-full overflow-hidden transition-all duration-300 ${
+      className={`relative bg-white text-slate-800 rounded-xl shadow-2xl w-full overflow-hidden transition-all duration-300 ${
         isTwoCol ? "p-0" : tpl === 8 ? "p-6" : "p-8"
       }`}
-      style={tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}}
+      style={{
+        aspectRatio: "210 / 297",
+        ...(tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {})
+      }}
     >
       {!hasAnyInput && (
         <div className="print:hidden absolute bottom-3 inset-x-0 flex justify-center pointer-events-none z-20">
-          <span className="bg-slate-900/80 text-white text-[11px] px-3 py-1 rounded-full backdrop-blur-sm shadow">
+          <span className="bg-slate-900/80 text-white text-xs px-3 py-1 rounded-full backdrop-blur-sm shadow">
             {L("معاينة تجريبية — ابدأ الكتابة لتظهر بياناتك", "Sample Preview — Start typing your details")}
           </span>
         </div>
@@ -232,7 +235,7 @@ export default function Builder() {
               {viewData.email && <p className="break-all">{viewData.email}</p>}
               {viewData.phone && <p>{viewData.phone}</p>}
             </div>
-            <div className={tpl === 3 ? "[&_h3]:!text-white [&_h3]:!border-white/40 [&_span]:!bg-white/20 [&_span]:!text-white" : ""}>
+            <div style={tpl === 3 ? { color: "#ffffff" } : {}}>
               {sideSecs.map((s) => renderSection(s, true))}
             </div>
           </aside>
