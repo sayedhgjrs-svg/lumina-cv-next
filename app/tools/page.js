@@ -1,7 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Copy, ArrowLeftRight } from "lucide-react";
+import { Copy, ArrowLeftRight, Download, FileText, Image as ImageIcon, QrCode, Layers, Scissors, RotateCw } from "lucide-react";
 import { useLang } from "@/components/Providers";
+import { PDFDocument, degrees } from "pdf-lib";
+import QRCode from "qrcode";
 
 const verbs = [
   [/كاشير|cashier/i, "Processed 100+ daily transactions with 99% accuracy", "أنجزت أكثر من 100 معاملة يومياً بدقة 99%"],
@@ -20,6 +22,7 @@ export default function Tools() {
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
   const copy = (t) => navigator.clipboard?.writeText(t);
 
+  // Currency State
   const [amt, setAmt] = useState("1000");
   const [c1, setC1] = useState("USD");
   const [c2, setC2] = useState("SAR");
@@ -34,6 +37,7 @@ export default function Tools() {
 
   const conv = rates[c1] && rates[c2] ? (((parseFloat(amt) || 0) / rates[c1]) * rates[c2]).toFixed(2) : "0";
 
+  // Salary State
   const [gross, setGross] = useState("10000");
   const [tax, setTax] = useState("10");
   const [ins, setIns] = useState("5");
@@ -41,13 +45,133 @@ export default function Tools() {
   const ded = g * (((parseFloat(tax) || 0) + (parseFloat(ins) || 0)) / 100);
   const netM = Math.max(0, g - ded);
 
+  // PDF Studio State
+  const [pdfMode, setPdfMode] = useState("merge");
+  const [pdfFiles, setPdfFiles] = useState([]);
+  const [pdfPages, setPdfPages] = useState("1");
+  const [pdfRot, setPdfRot] = useState(90);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfMsg, setPdfMsg] = useState("");
+
+  // Image Compressor State
+  const [imgFile, setImgFile] = useState(null);
+  const [imgQual, setImgQual] = useState(0.7);
+  const [imgOut, setImgOut] = useState(null);
+
+  // QR Code State
+  const [qrText, setQrText] = useState("https://linkedin.com");
+  const [qrColor, setQrColor] = useState("#000000");
+  const [qrUrl, setQrUrl] = useState("");
+
+  useEffect(() => {
+    if (!qrText.trim()) { setQrUrl(""); return; }
+    QRCode.toDataURL(qrText, { width: 300, margin: 2, color: { dark: qrColor, light: "#ffffff" } })
+      .then(setQrUrl)
+      .catch(() => {});
+  }, [qrText, qrColor]);
+
+  // Download Helper
+  const downloadBlob = (bytes, name, type) => {
+    const blob = new Blob([bytes], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // PDF Handler
+  const handlePdfAction = async () => {
+    if (!pdfFiles.length) return;
+    setPdfBusy(true);
+    setPdfMsg("");
+    try {
+      if (pdfMode === "merge") {
+        const merged = await PDFDocument.create();
+        for (const f of pdfFiles) {
+          const buf = await f.arrayBuffer();
+          const doc = await PDFDocument.load(buf);
+          const copied = await merged.copyPages(doc, doc.getPageIndices());
+          copied.forEach((p) => merged.addPage(p));
+        }
+        downloadBlob(await merged.save(), "lumina-merged.pdf", "application/pdf");
+      } else if (pdfMode === "split") {
+        const buf = await pdfFiles[0].arrayBuffer();
+        const src = await PDFDocument.load(buf);
+        const outDoc = await PDFDocument.create();
+        const total = src.getPageCount();
+        const indices = new Set();
+        pdfPages.split(",").forEach((part) => {
+          const [s, e] = part.trim().split("-").map(Number);
+          if (s && !e && s >= 1 && s <= total) indices.add(s - 1);
+          if (s && e) for (let i = Math.max(1, s); i <= Math.min(total, e); i++) indices.add(i - 1);
+        });
+        const arr = [...indices];
+        if (!arr.length) throw new Error("Invalid pages");
+        const copied = await outDoc.copyPages(src, arr);
+        copied.forEach((p) => outDoc.addPage(p));
+        downloadBlob(await outDoc.save(), "lumina-extracted.pdf", "application/pdf");
+      } else if (pdfMode === "rotate") {
+        const buf = await pdfFiles[0].arrayBuffer();
+        const doc = await PDFDocument.load(buf);
+        doc.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + Number(pdfRot)) % 360)));
+        downloadBlob(await doc.save(), "lumina-rotated.pdf", "application/pdf");
+      } else if (pdfMode === "img2pdf") {
+        const doc = await PDFDocument.create();
+        for (const f of pdfFiles) {
+          const buf = await f.arrayBuffer();
+          const img = f.type === "image/png" ? await doc.embedPng(buf) : await doc.embedJpg(buf);
+          const page = doc.addPage([img.width, img.height]);
+          page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+        }
+        downloadBlob(await doc.save(), "lumina-images.pdf", "application/pdf");
+      }
+      setPdfMsg(L("تم تجهيز وتحميل الملف بنجاح!", "File processed and downloaded!"));
+    } catch {
+      setPdfMsg(L("حدث خطأ، تأكد من صيغة الملفات أو أرقام الصفحات.", "Error processing file. Check format or page numbers."));
+    }
+    setPdfBusy(false);
+  };
+
+  // Image Compress Handler
+  const compressImage = (file, quality) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            setImgOut({
+              url: URL.createObjectURL(blob),
+              oldSize: (file.size / 1024).toFixed(1),
+              newSize: (blob.size / 1024).toFixed(1),
+              name: `compressed-${file.name.replace(/\.[^.]+$/, "")}.jpg`
+            });
+          }
+        }, "image/jpeg", quality);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const tabs = [
     L("محول الجمل", "Bullet Enhancer"),
     L("رسالة التقديم", "Pitch Generator"),
     L("لينكد إن", "LinkedIn"),
     L("فاحص ATS", "ATS Checker"),
     L("محول العملات", "Currency"),
-    L("حاسبة الراتب", "Net Salary")
+    L("حاسبة الراتب", "Net Salary"),
+    L("استوديو PDF", "PDF Studio"),
+    L("ضغط الصور", "Image Compressor"),
+    L("مولد QR", "QR Generator")
   ];
 
   let out = "";
@@ -64,46 +188,22 @@ export default function Tools() {
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold mb-5">{L("مركز أدوات التوظيف والمال", "Career & Finance Tools")}</h1>
+      <h1 className="text-3xl font-extrabold mb-2">{L("مركز أدوات التوظيف والمستندات", "Career & Document Tools")}</h1>
+      <p className="text-sm opacity-75 mb-5">{L("جميع الملفات تُعالج داخل متصفحك بأمان تام ولا تُرفع لأي سيرفر.", "100% processed in your browser — files never leave your device.")}</p>
+
       <div className="flex gap-2 flex-wrap mb-5">
         {tabs.map((t, i) => (
-          <button key={i} onClick={() => { setTab(i); setA({}); }} className={`px-3 py-1.5 rounded-lg text-sm ${tab === i ? "btn" : "glass"}`}>{t}</button>
+          <button key={i} onClick={() => { setTab(i); setA({}); setPdfMsg(""); }} className={`px-3 py-1.5 rounded-lg text-sm ${tab === i ? "btn" : "glass"}`}>{t}</button>
         ))}
       </div>
-      <div className="glass p-5 space-y-3">
+
+      <div className="glass p-5 space-y-4">
         {tab === 0 && <textarea rows={4} className="inp" placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />}
         {tab === 1 && <><input className="inp" placeholder={L("اسمك", "Your name")} onChange={(e) => set("nm", e.target.value)} /><input className="inp" placeholder={L("الوظيفة", "Position")} onChange={(e) => set("pos", e.target.value)} /><input className="inp" placeholder={L("الشركة", "Company")} onChange={(e) => set("co", e.target.value)} /></>}
         {tab === 2 && <><input className="inp" placeholder={L("التخصص", "Field")} onChange={(e) => set("f", e.target.value)} /><input className="inp" placeholder={L("المهارات", "Skills")} onChange={(e) => set("sk", e.target.value)} /></>}
         {tab === 3 && <><textarea rows={3} className="inp" placeholder={L("نص السيرة", "CV text")} onChange={(e) => set("cv", e.target.value)} /><textarea rows={3} className="inp" placeholder={L("الوصف الوظيفي", "Job description")} onChange={(e) => set("jd", e.target.value)} /></>}
+
         {tab === 4 && (
           <div className="space-y-3">
             <input type="number" className="inp" value={amt} onChange={(e) => setAmt(e.target.value)} />
             <div className="grid grid-cols-2 gap-2">
-              <select className="inp" value={c1} onChange={(e) => setC1(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
-              <select className="inp" value={c2} onChange={(e) => setC2(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
-            </div>
-            <button onClick={() => { setC1(c2); setC2(c1); }} className="glass px-3 py-1 text-xs flex items-center gap-1"><ArrowLeftRight size={14} /> {L("تبديل", "Swap")}</button>
-            <div className="bg-black/30 p-4 rounded-xl text-center">
-              <p className="text-2xl font-extrabold grad-text">{Number(conv).toLocaleString()} {c2}</p>
-            </div>
-          </div>
-        )}
-        {tab === 5 && (
-          <div className="space-y-3">
-            <input type="number" className="inp" placeholder={L("الراتب الإجمالي", "Gross Salary")} value={gross} onChange={(e) => setGross(e.target.value)} />
-            <div className="grid grid-cols-2 gap-2">
-              <input type="number" className="inp" placeholder={L("الضرائب %", "Tax %")} value={tax} onChange={(e) => setTax(e.target.value)} />
-              <input type="number" className="inp" placeholder={L("التأمينات %", "Insurance %")} value={ins} onChange={(e) => setIns(e.target.value)} />
-            </div>
-            <div className="bg-black/30 p-4 rounded-xl text-center space-y-1">
-              <p className="text-xs opacity-75">{L("صافي الراتب الشهري", "Net Monthly Salary")}</p>
-              <p className="text-2xl font-extrabold grad-text">{netM.toLocaleString()}</p>
-              <p className="text-xs text-cyan2">{L("السنوي:", "Yearly:")} {(netM * 12).toLocaleString()}</p>
-            </div>
-          </div>
-        )}
-        {tab < 4 && out && <><pre className="whitespace-pre-wrap text-sm bg-black/30 p-4 rounded-lg">{out}</pre><button onClick={() => copy(out)} className="btn"><Copy size={16} />{L("نسخ", "Copy")}</button></>}
-      </div>
-    </div>
-  );
-}
