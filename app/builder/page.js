@@ -43,7 +43,6 @@ export default function Builder() {
     { id: 8, name: L("مكثف شامل", "Compact Pro"), desc: L("صفحة واحدة", "Dense Layout") }
   ];
 
-  // بيانات نموذجية ذكية تظهر فقط إذا كان الحقل فارغاً ليرى الزائر شكل القالب فوراً
   const sample = {
     name: L("أحمد محمود العلي", "Alex Morgan"),
     title: L("مطور واجهات أمامية وتجربة مستخدم", "Senior Frontend & UI Developer"),
@@ -190,7 +189,6 @@ export default function Builder() {
   const mainSecs = secs.filter(([k]) => !sideKeys.includes(k));
   const sideSecs = secs.filter(([k]) => sideKeys.includes(k));
 
-  // مكون الورقة القابل لإعادة الاستخدام في المعاينة الجانبية وملء الشاشة
   const CVSheet = ({ isModal = false }) => (
     <div
       id={isModal ? undefined : "cv-preview"}
@@ -200,7 +198,6 @@ export default function Builder() {
       }`}
       style={tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}}
     >
-      {/* شارة توضيحية أن البيانات افتراضية قبل الكتابة */}
       {!hasAnyInput && (
         <div className="print:hidden absolute bottom-3 inset-x-0 flex justify-center pointer-events-none z-20">
           <span className="bg-slate-900/80 text-white text-[11px] px-3 py-1 rounded-full backdrop-blur-sm shadow">
@@ -249,3 +246,8 @@ export default function Builder() {
             <img
               src={ph}
               alt=""
+              className="absolute top-6 end-6 h-24 w-24 rounded-full object-cover border-4 border-white shadow z-10"
+            />
+          )}
+
+          {tpl === 2 ? (
