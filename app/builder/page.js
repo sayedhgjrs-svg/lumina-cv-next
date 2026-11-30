@@ -28,7 +28,7 @@ export default function Builder() {
   const [ph, setPh] = useState("");
   const [mode, setMode] = useState("exp");
   const [tpl, setTpl] = useState(1);
-  const [c, setC] = useState(colors[0]);
+  const [c, setC] = useState(colors.at(0));
   const [previewOpen, setPreviewOpen] = useState(false);
   const carouselRef = useRef(null);
 
@@ -70,7 +70,7 @@ export default function Builder() {
   const selectTemplate = (id, index) => {
     setTpl(id);
     if (carouselRef.current) {
-      const card = carouselRef.current.children[index];
+      const card = carouselRef.current.children.item(index);
       if (card) {
         card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
       }
