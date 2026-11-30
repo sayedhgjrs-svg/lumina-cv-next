@@ -258,4 +258,130 @@ export default function Builder() {
             ))}
           </div>
         </div>
+        {/* Inputs */}
+        <label className="btn cursor-pointer w-fit text-sm">
+          {L("رفع صورة شخصية", "Upload photo")}
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = () => setPh(String(r.result));
+              r.readAsDataURL(f);
+            }}
+          />
+        </label>
+
+        {fld("name", L("الاسم الكامل", "Full name"))}
+        {fld("title", L("المسمى الوظيفي / التخصص", "Title / field"))}
+        <div className="grid grid-cols-2 gap-2">
+          {fld("email", L("البريد الإلكتروني", "Email"))}
+          {fld("phone", L("رقم الهاتف", "Phone"))}
+        </div>
+
+        {secs.map(([k, t]) =>
+          fld(
+            k,
+            t + (k === "summary" || k === "skills" ? "" : ` (${L("سطر لكل بند", "one item per line")})`),
+            k === "skills" ? 2 : 3
+          )
+        )}
+
+        <button onClick={download} className="btn w-full justify-center">
+          <Download size={16} />
+          {L("تحميل السيرة الذاتية PDF", "Download PDF")}
+        </button>
+      </div>
+
+      {/* Live CV Preview */}
+      <div
+        id="cv-preview"
+        dir={ar ? "rtl" : "ltr"}
+        className={`relative bg-white text-slate-800 rounded-xl shadow-2xl aspect-[210/297] lg:sticky lg:top-20 lg:self-start overflow-hidden transition-all duration-300 ${
+          isTwoCol ? "p-0" : tpl === 8 ? "p-6" : "p-8"
+        }`}
+        style={tpl === 4 ? { borderTop: `10px solid ${c}`, borderBottom: `10px solid ${c}` } : {}}
+      >
+        {isTwoCol ? (
+          <div className="grid grid-cols-3 h-full">
+            <aside
+              className="col-span-1 p-5 flex flex-col gap-4"
+              style={{
+                backgroundColor: tpl === 3 ? c : `${c}15`,
+                color: tpl === 3 ? "#ffffff" : "#1e293b"
+              }}
+            >
+              {ph && (
+                <img
+                  src={ph}
+                  alt=""
+                  className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow"
+                />
+              )}
+              <div className="text-center">
+                <h1 className="text-xl font-extrabold leading-snug">{d.name || L("اسمك هنا", "Your Name")}</h1>
+                <p className={`text-xs mt-1 ${tpl === 3 ? "text-white/90" : "font-semibold"}`} style={tpl === 7 ? { color: c } : {}}>
+                  {d.title}
+                </p>
+              </div>
+              <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>
+                {d.email && <p className="break-all">{d.email}</p>}
+                {d.phone && <p>{d.phone}</p>}
+              </div>
+              <div className={tpl === 3 ? "[&_h3]:!text-white [&_h3]:!border-white/40 [&_span]:!bg-white/20 [&_span]:!text-white" : ""}>
+                {sideSecs.map((s) => renderSection(s, true))}
+              </div>
+            </aside>
+            <div className="col-span-2 p-6 overflow-y-auto">
+              {mainSecs.map((s) => renderSection(s, false))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {ph && (
+              <img
+                src={ph}
+                alt=""
+                className="absolute top-6 end-6 h-24 w-24 rounded-full object-cover border-4 border-white shadow z-10"
+              />
+            )}
+
+            {tpl === 2 ? (
+              <header className="-m-8 mb-6 p-8 text-white" style={{ background: c }}>
+                <h1 className="text-3xl font-extrabold">{d.name || L("اسمك هنا", "Your Name")}</h1>
+                <p className="text-white/90 font-medium">{d.title}</p>
+                <p className="text-sm text-white/80 mt-1">{[d.email, d.phone].filter(Boolean).join(" · ")}</p>
+              </header>
+            ) : (
+              <header
+                className="mb-5"
+                style={
+                  tpl === 5
+                    ? { borderInlineStart: `8px solid ${c}`, paddingInlineStart: 12 }
+                    : tpl === 4
+                    ? { textAlign: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 14 }
+                    : {}
+                }
+              >
+                <h1 className="text-3xl font-extrabold" style={{ color: tpl === 1 ? "#0f172a" : c }}>
+                  {d.name || L("اسمك هنا", "Your Name")}
+                </h1>
+                <p className="font-semibold" style={{ color: c }}>
+                  {d.title}
+                </p>
+                <p className="text-sm text-slate-500 mt-0.5">{[d.email, d.phone].filter(Boolean).join(" · ")}</p>
+              </header>
+            )}
+
+            {secs.map((s) => renderSection(s, tpl === 8))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
