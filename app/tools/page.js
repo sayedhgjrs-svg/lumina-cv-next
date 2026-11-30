@@ -1,44 +1,16 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Copy, ArrowLeftRight, RefreshCw } from "lucide-react";
+import { Copy, ArrowLeftRight } from "lucide-react";
 import { useLang } from "@/components/Providers";
 
 const verbs = [
   [/كاشير|cashier/i, "Processed 100+ daily transactions with 99% accuracy", "أنجزت أكثر من 100 معاملة يومياً بدقة 99%"],
-  [/زباين|عملاء|customer|client/i, "Resolved customer inquiries, raising satisfaction by 20%", "حللت استفسارات العملاء ورفعت رضاهم بنسبة 20%"],
-  [/مبيعات|sales|بيع/i, "Drove sales growth of 15% through proactive follow-up", "ساهمت في زيادة المبيعات 15% بمتابعة استباقية"],
-  [/تصميم|design/i, "Designed 30+ assets delivered ahead of deadlines", "صممت أكثر من 30 عملاً وسلّمتها قبل المواعيد"]
+  [/عملاء|customer/i, "Resolved customer inquiries, raising satisfaction by 20%", "حللت استفسارات العملاء ورفعت رضاهم بنسبة 20%"],
+  [/مبيعات|sales/i, "Drove sales growth of 15% through proactive follow-up", "ساهمت في زيادة المبيعات 15% بمتابعة استباقية"]
 ];
 
-const Q = {
-  general: [
-    ["عرّف بنفسك", "Tell me about yourself", "ملخص مهني من 3 جمل: من أنت، خبرتك، ولماذا هذه الوظيفة.", "3 sentences: who you are, experience, why this role."],
-    ["ما نقاط ضعفك؟", "What is your weakness?", "اذكر نقطة حقيقية مع خطوات تحسينها.", "Name a real one with how you improve it."]
-  ],
-  tech: [
-    ["اشرح مشروعاً بنيته", "Walk me through a project you built", "المشكلة، الحل، التقنيات، النتيجة.", "Problem, solution, stack, result."],
-    ["كيف تتعامل مع خطأ برمجي؟", "How do you debug an issue?", "أعد إنتاج الخطأ، اعزل السبب، اختبر الحل.", "Reproduce, isolate, fix, test."]
-  ],
-  sales: [
-    ["كيف تقنع عميلاً مترددا؟", "How do you win a hesitant client?", "اسأل لتفهم احتياجه ثم اربط الحل بقيمة واضحة.", "Ask first, then tie the solution to clear value."]
-  ],
-  accounting: [
-    ["كيف تضمن دقة الأرقام؟", "How do you ensure accuracy?", "مراجعة مزدوجة وتسويات دورية.", "Double-checks and regular reconciliations."]
-  ]
-};
-
-const CURRENCIES = [
-  { code: "USD", ar: "دولار أمريكي (USD)", en: "US Dollar (USD)" },
-  { code: "SAR", ar: "ريال سعودي (SAR)", en: "Saudi Riyal (SAR)" },
-  { code: "AED", ar: "درهم إماراتي (AED)", en: "UAE Dirham (AED)" },
-  { code: "EGP", ar: "جنيه مصري (EGP)", en: "Egyptian Pound (EGP)" },
-  { code: "KWD", ar: "دينار كويتي (KWD)", en: "Kuwaiti Dinar (KWD)" },
-  { code: "QAR", ar: "ريال قطري (QAR)", en: "Qatari Riyal (QAR)" },
-  { code: "EUR", ar: "يورو أوروبي (EUR)", en: "Euro (EUR)" },
-  { code: "GBP", ar: "جنيه إسترليني (GBP)", en: "British Pound (GBP)" }
-];
-
-const FALLBACK_RATES = { USD: 1, SAR: 3.75, AED: 3.67, EGP: 50.5, KWD: 0.31, QAR: 3.64, EUR: 0.92, GBP: 0.79 };
+const CURR = ["USD", "SAR", "AED", "EGP", "KWD", "QAR", "EUR", "GBP"];
+const DEF_RATES = { USD: 1, SAR: 3.75, AED: 3.67, EGP: 50.5, KWD: 0.31, QAR: 3.64, EUR: 0.92, GBP: 0.79 };
 
 export default function Tools() {
   const { L, lang } = useLang();
@@ -48,158 +20,90 @@ export default function Tools() {
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
   const copy = (t) => navigator.clipboard?.writeText(t);
 
-  const [amount, setAmount] = useState("1000");
-  const [fromCur, setFromCur] = useState("USD");
-  const [toCur, setToCur] = useState("SAR");
-  const [rates, setRates] = useState(FALLBACK_RATES);
-  const [loadingRates, setLoadingRates] = useState(false);
+  const [amt, setAmt] = useState("1000");
+  const [c1, setC1] = useState("USD");
+  const [c2, setC2] = useState("SAR");
+  const [rates, setRates] = useState(DEF_RATES);
 
   useEffect(() => {
-    setLoadingRates(true);
     fetch("https://er-api.com")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && data.rates) setRates(data.rates);
-      })
-      .catch(() => {})
-      .finally(() => setLoadingRates(false));
+      .then((r) => r.json())
+      .then((d) => d?.rates && setRates(d.rates))
+      .catch(() => {});
   }, []);
 
-  const numAmt = parseFloat(amount) || 0;
-  const converted = rates[fromCur] && rates[toCur] ? ((numAmt / rates[fromCur]) * rates[toCur]).toFixed(2) : "0.00";
+  const conv = rates[c1] && rates[c2] ? (((parseFloat(amt) || 0) / rates[c1]) * rates[c2]).toFixed(2) : "0";
 
   const [gross, setGross] = useState("10000");
-  const [bonus, setBonus] = useState("0");
-  const [taxRate, setTaxRate] = useState("10");
-  const [insRate, setInsRate] = useState("5");
-
+  const [tax, setTax] = useState("10");
+  const [ins, setIns] = useState("5");
   const g = parseFloat(gross) || 0;
-  const b = parseFloat(bonus) || 0;
-  const tDeduct = g * ((parseFloat(taxRate) || 0) / 100);
-  const iDeduct = g * ((parseFloat(insRate) || 0) / 100);
-  const netMonthly = Math.max(0, g + b - tDeduct - iDeduct);
-  const netYearly = netMonthly * 12;
+  const ded = g * (((parseFloat(tax) || 0) + (parseFloat(ins) || 0)) / 100);
+  const netM = Math.max(0, g - ded);
 
   const tabs = [
     L("محول الجمل", "Bullet Enhancer"),
     L("رسالة التقديم", "Pitch Generator"),
     L("لينكد إن", "LinkedIn"),
     L("فاحص ATS", "ATS Checker"),
-    L("محاكي الإنترفيو", "Interview"),
-    L("محول العملات", "Currency Converter"),
-    L("حاسبة الراتب", "Salary Calculator")
+    L("محول العملات", "Currency"),
+    L("حاسبة الراتب", "Net Salary")
   ];
 
   let out = "";
-  if (tab === 0)
-    out = (a.t || "")
-      .split("\n")
-      .filter((x) => x.trim())
-      .map((x) => {
-        const v = verbs.find(([r]) => r.test(x));
-        return "• " + (v ? (ar ? v[2] : v[1]) : ar ? `نفّذت مهام: ${x.trim()} بكفاءة وحققت نتائج قابلة للقياس (أضف رقماً)` : `Executed: ${x.trim()} efficiently with measurable results (add a metric)`);
-      })
-      .join("\n");
-
-  if (tab === 1)
-    out =
-      a.ch === "email"
-        ? ar
-          ? `الموضوع: طلب التقديم على وظيفة ${a.pos || ""}\n\nالسيد/ة مسؤول التوظيف في ${a.co || ""}،\nأتقدم لوظيفة ${a.pos || ""} وأرفق سيرتي الذاتية. يسعدني أن أناقش كيف أفيد فريقكم.\n\nمع التحية،\n${a.nm || ""}`
-          : `Subject: Application for ${a.pos || ""}\n\nDear Hiring Manager at ${a.co || ""},\nI am applying for the ${a.pos || ""} role and attach my CV. I would be glad to discuss how I can help your team.\n\nBest regards,\n${a.nm || ""}`
-        : ar
-        ? `السلام عليكم، أنا ${a.nm || ""}. مهتم بوظيفة ${a.pos || ""} في ${a.co || ""}، وأرسلت لحضرتكم سيرتي الذاتية. شكراً لوقتكم.`
-        : `Hello, I'm ${a.nm || ""}. I'm interested in the ${a.pos || ""} role at ${a.co || ""} and have sent my CV. Thank you for your time.`;
-
-  if (tab === 2)
-    out = ar
-      ? `العنوان: ${a.f || ""} | ${a.sk || ""} | ${a.fresh ? "حديث تخرج جاهز للانطلاق" : "خبرة عملية"}\n\nنبذة: ${a.fresh ? "خريج متحمس" : "محترف"} في مجال ${a.f || ""}. أعمل بمهارات ${a.sk || ""} وأبحث عن فرصة أقدم فيها قيمة حقيقية وأتعلم باستمرار.`
-      : `Headline: ${a.f || ""} | ${a.sk || ""} | ${a.fresh ? "Fresh graduate ready to contribute" : "Hands-on experience"}\n\nAbout: ${a.fresh ? "Motivated graduate" : "Professional"} in ${a.f || ""}. Skilled in ${a.sk || ""}, looking for a role where I add real value while growing.`;
-
+  if (tab === 0) out = (a.t || "").split("\n").filter((x) => x.trim()).map((x) => { const v = verbs.find(([r]) => r.test(x)); return "• " + (v ? (ar ? v[2] : v[1]) : x.trim()); }).join("\n");
+  if (tab === 1) out = ar ? `السلام عليكم، أنا ${a.nm || ""}. مهتم بوظيفة ${a.pos || ""} في ${a.co || ""}، وأرسلت لحضرتكم سيرتي الذاتية.` : `Hello, I'm ${a.nm || ""}. I'm applying for ${a.pos || ""} at ${a.co || ""} and attached my CV.`;
+  if (tab === 2) out = ar ? `${a.f || ""} | ${a.sk || ""} | جاهز للعمل` : `${a.f || ""} | ${a.sk || ""} | Open to work`;
   if (tab === 3) {
     const cv = (a.cv || "").toLowerCase();
     const w = [...new Set((a.jd || "").toLowerCase().match(/[\p{L}]{4,}/gu) || [])];
     const miss = w.filter((x) => !cv.includes(x));
     const sc = w.length ? Math.round((100 * (w.length - miss.length)) / w.length) : 0;
-    out = `${L("نسبة التوافق", "Match")}: ${sc}%\n${L("كلمات ناقصة", "Missing keywords")}: ${miss.slice(0, 15).join(", ")}`;
+    out = `${L("نسبة التوافق", "Match")}: ${sc}%\n${L("كلمات ناقصة", "Missing")}: ${miss.slice(0, 12).join(", ")}`;
   }
-
-  const qs = Q[a.fd || "general"];
-  const I = (k, p) => <input className="inp" placeholder={p} value={a[k] || ""} onChange={(e) => set(k, e.target.value)} />;
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold mb-5">{L("مركز أدوات التوظيف والمال", "Career & Finance Tools Hub")}</h1>
+      <h1 className="text-3xl font-extrabold mb-5">{L("مركز أدوات التوظيف والمال", "Career & Finance Tools")}</h1>
       <div className="flex gap-2 flex-wrap mb-5">
         {tabs.map((t, i) => (
-          <button
-            key={i}
-            onClick={() => {
-              setTab(i);
-              setA({});
-            }}
-            className={`px-3 py-1.5 rounded-lg text-sm ${tab === i ? "btn" : "glass"}`}
-          >
-            {t}
-          </button>
+          <button key={i} onClick={() => { setTab(i); setA({}); }} className={`px-3 py-1.5 rounded-lg text-sm ${tab === i ? "btn" : "glass"}`}>{t}</button>
         ))}
       </div>
-
-      <div className="glass p-5 space-y-4">
-        {tab === 0 && <textarea rows={5} className="inp" placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />}
-        {tab === 1 && (
-          <>
-            {I("nm", L("اسمك", "Your name"))}
-            {I("pos", L("الوظيفة", "Position"))}
-            {I("co", L("الشركة", "Company"))}
-            <select className="inp" onChange={(e) => set("ch", e.target.value)}>
-              <option value="wa">WhatsApp</option>
-              <option value="email">Email</option>
-            </select>
-          </>
-        )}
-        {tab === 2 && (
-          <>
-            {I("f", L("التخصص", "Field"))}
-            {I("sk", L("المهارات", "Skills"))}
-            <label className="text-sm flex gap-2">
-              <input type="checkbox" onChange={(e) => set("fresh", e.target.checked)} />
-              {L("حديث تخرج", "Fresh graduate")}
-            </label>
-          </>
-        )}
-        {tab === 3 && (
-          <>
-            <textarea rows={4} className="inp" placeholder={L("نص السيرة", "CV text")} value={a.cv || ""} onChange={(e) => set("cv", e.target.value)} />
-            <textarea rows={4} className="inp" placeholder={L("الوصف الوظيفي", "Job description")} value={a.jd || ""} onChange={(e) => set("jd", e.target.value)} />
-          </>
-        )}
+      <div className="glass p-5 space-y-3">
+        {tab === 0 && <textarea rows={4} className="inp" placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />}
+        {tab === 1 && <><input className="inp" placeholder={L("اسمك", "Your name")} onChange={(e) => set("nm", e.target.value)} /><input className="inp" placeholder={L("الوظيفة", "Position")} onChange={(e) => set("pos", e.target.value)} /><input className="inp" placeholder={L("الشركة", "Company")} onChange={(e) => set("co", e.target.value)} /></>}
+        {tab === 2 && <><input className="inp" placeholder={L("التخصص", "Field")} onChange={(e) => set("f", e.target.value)} /><input className="inp" placeholder={L("المهارات", "Skills")} onChange={(e) => set("sk", e.target.value)} /></>}
+        {tab === 3 && <><textarea rows={3} className="inp" placeholder={L("نص السيرة", "CV text")} onChange={(e) => set("cv", e.target.value)} /><textarea rows={3} className="inp" placeholder={L("الوصف الوظيفي", "Job description")} onChange={(e) => set("jd", e.target.value)} /></>}
         {tab === 4 && (
-          <>
-            <select className="inp" onChange={(e) => set("fd", e.target.value)}>
-              <option value="general">{L("عام", "General")}</option>
-              <option value="tech">{L("برمجة", "Tech")}</option>
-              <option value="sales">{L("مبيعات", "Sales")}</option>
-              <option value="accounting">{L("محاسبة", "Accounting")}</option>
-            </select>
-            {qs.map((q, i) => (
-              <div key={i} className="border-t border-white/10 pt-2">
-                <b>{ar ? q[0] : q[1]}</b>
-                <p className="text-sm text-gray-400">{ar ? q[2] : q[3]}</p>
-              </div>
-            ))}
-          </>
+          <div className="space-y-3">
+            <input type="number" className="inp" value={amt} onChange={(e) => setAmt(e.target.value)} />
+            <div className="grid grid-cols-2 gap-2">
+              <select className="inp" value={c1} onChange={(e) => setC1(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
+              <select className="inp" value={c2} onChange={(e) => setC2(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
+            </div>
+            <button onClick={() => { setC1(c2); setC2(c1); }} className="glass px-3 py-1 text-xs flex items-center gap-1"><ArrowLeftRight size={14} /> {L("تبديل", "Swap")}</button>
+            <div className="bg-black/30 p-4 rounded-xl text-center">
+              <p className="text-2xl font-extrabold grad-text">{Number(conv).toLocaleString()} {c2}</p>
+            </div>
+          </div>
         )}
         {tab === 5 && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">{L("محول العملات العربية والعالمية المباشر", "Live Currency Converter")}</h2>
-              {loadingRates && <RefreshCw size={16} className="animate-spin opacity-70" />}
+          <div className="space-y-3">
+            <input type="number" className="inp" placeholder={L("الراتب الإجمالي", "Gross Salary")} value={gross} onChange={(e) => setGross(e.target.value)} />
+            <div className="grid grid-cols-2 gap-2">
+              <input type="number" className="inp" placeholder={L("الضرائب %", "Tax %")} value={tax} onChange={(e) => setTax(e.target.value)} />
+              <input type="number" className="inp" placeholder={L("التأمينات %", "Insurance %")} value={ins} onChange={(e) => setIns(e.target.value)} />
             </div>
-            <div className="grid md:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs mb-1 opacity-75">{L("المبلغ", "Amount")}</label>
-                <input type="number" className="inp" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              </div>
-              <div>
-                <label className="block text-xs mb-1 opacity-75">{L("من عملة", "From")}</label>
+            <div className="bg-black/30 p-4 rounded-xl text-center space-y-1">
+              <p className="text-xs opacity-75">{L("صافي الراتب الشهري", "Net Monthly Salary")}</p>
+              <p className="text-2xl font-extrabold grad-text">{netM.toLocaleString()}</p>
+              <p className="text-xs text-cyan2">{L("السنوي:", "Yearly:")} {(netM * 12).toLocaleString()}</p>
+            </div>
+          </div>
+        )}
+        {tab < 4 && out && <><pre className="whitespace-pre-wrap text-sm bg-black/30 p-4 rounded-lg">{out}</pre><button onClick={() => copy(out)} className="btn"><Copy size={16} />{L("نسخ", "Copy")}</button></>}
+      </div>
+    </div>
+  );
+}
