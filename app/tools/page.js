@@ -48,7 +48,6 @@ export default function Tools() {
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
   const copy = (t) => navigator.clipboard?.writeText(t);
 
-  // Currency Converter State
   const [amount, setAmount] = useState("1000");
   const [fromCur, setFromCur] = useState("USD");
   const [toCur, setToCur] = useState("SAR");
@@ -69,7 +68,6 @@ export default function Tools() {
   const numAmt = parseFloat(amount) || 0;
   const converted = rates[fromCur] && rates[toCur] ? ((numAmt / rates[fromCur]) * rates[toCur]).toFixed(2) : "0.00";
 
-  // Salary Calculator State
   const [gross, setGross] = useState("10000");
   const [bonus, setBonus] = useState("0");
   const [taxRate, setTaxRate] = useState("10");
@@ -99,16 +97,7 @@ export default function Tools() {
       .filter((x) => x.trim())
       .map((x) => {
         const v = verbs.find(([r]) => r.test(x));
-        return (
-          "• " +
-          (v
-            ? ar
-              ? v[2]
-              : v[1]
-            : ar
-            ? `نفّذت مهام: ${x.trim()} بكفاءة وحققت نتائج قابلة للقياس (أضف رقماً)`
-            : `Executed: ${x.trim()} efficiently with measurable results (add a metric)`)
-        );
+        return "• " + (v ? (ar ? v[2] : v[1]) : ar ? `نفّذت مهام: ${x.trim()} بكفاءة وحققت نتائج قابلة للقياس (أضف رقماً)` : `Executed: ${x.trim()} efficiently with measurable results (add a metric)`);
       })
       .join("\n");
 
@@ -157,16 +146,7 @@ export default function Tools() {
       </div>
 
       <div className="glass p-5 space-y-4">
-        {tab === 0 && (
-          <textarea
-            rows={5}
-            className="inp"
-            placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")}
-            value={a.t || ""}
-            onChange={(e) => set("t", e.target.value)}
-          />
-        )}
-
+        {tab === 0 && <textarea rows={5} className="inp" placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />}
         {tab === 1 && (
           <>
             {I("nm", L("اسمك", "Your name"))}
@@ -178,7 +158,6 @@ export default function Tools() {
             </select>
           </>
         )}
-
         {tab === 2 && (
           <>
             {I("f", L("التخصص", "Field"))}
@@ -189,26 +168,12 @@ export default function Tools() {
             </label>
           </>
         )}
-
         {tab === 3 && (
           <>
-            <textarea
-              rows={4}
-              className="inp"
-              placeholder={L("نص السيرة", "CV text")}
-              value={a.cv || ""}
-              onChange={(e) => set("cv", e.target.value)}
-            />
-            <textarea
-              rows={4}
-              className="inp"
-              placeholder={L("الوصف الوظيفي", "Job description")}
-              value={a.jd || ""}
-              onChange={(e) => set("jd", e.target.value)}
-            />
+            <textarea rows={4} className="inp" placeholder={L("نص السيرة", "CV text")} value={a.cv || ""} onChange={(e) => set("cv", e.target.value)} />
+            <textarea rows={4} className="inp" placeholder={L("الوصف الوظيفي", "Job description")} value={a.jd || ""} onChange={(e) => set("jd", e.target.value)} />
           </>
         )}
-
         {tab === 4 && (
           <>
             <select className="inp" onChange={(e) => set("fd", e.target.value)}>
@@ -225,10 +190,16 @@ export default function Tools() {
             ))}
           </>
         )}
-
         {tab === 5 && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">{L("محول العملات العربية والعالمية المباشر", "Live Currency Converter")}</h2>
               {loadingRates && <RefreshCw size={16} className="animate-spin opacity-70" />}
             </div>
+            <div className="grid md:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs mb-1 opacity-75">{L("المبلغ", "Amount")}</label>
+                <input type="number" className="inp" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              </div>
+              <div>
+                <label className="block text-xs mb-1 opacity-75">{L("من عملة", "From")}</label>
