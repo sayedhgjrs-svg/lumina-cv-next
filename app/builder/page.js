@@ -1,9 +1,9 @@
 "use client";
 import { useState, useRef } from "react";
-import { Download, ChevronLeft, ChevronRight, Sparkles, Check, Maximize2, X, Eye, QrCode, Target, Plus, Trash2 } from "lucide-react";
+import { Download, ChevronLeft, ChevronRight, Sparkles, Check, Maximize2, X, Eye, Target, Plus, Trash2 } from "lucide-react";
 import { useLang } from "@/components/Providers";
 
-const init = { name: "", title: "", email: "", phone: "", link: "", summary: "", exp: "", edu: "", skills: "", projects: "", activities: "", volunteer: "", courses: "" };
+const init = { name: "", title: "", email: "", phone: "", summary: "", exp: "", edu: "", skills: "", projects: "", activities: "", volunteer: "", courses: "" };
 const colors = ["#00B8A0", "#8B5CF6", "#F59E0B", "#EF4444", "#3B82F6", "#0F172A", "#EC4899"];
 const lines = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 const stopWords = new Set(["and", "the", "for", "with", "that", "this", "from", "have", "will", "your", "are", "you", "our", "work", "experience", "skills", "required", "preferred", "ability", "strong", "using", "into", "their", "more", "than", "also", "been", "being", "both", "each", "other", "such", "when", "where", "which", "while", "who", "whom", "whose", "why", "how", "all", "any", "can", "had", "has", "her", "him", "his", "its", "may", "not", "now", "out", "own", "she", "they", "was", "were", "what"]);
@@ -17,7 +17,6 @@ export default function Builder() {
   const [mode, setMode] = useState("exp");
   const [tpl, setTpl] = useState(1);
   const [c, setC] = useState("#00B8A0");
-  const [showQr, setShowQr] = useState(true);
   const [jdText, setJdText] = useState("");
   const [showJdBox, setShowJdBox] = useState(false);
   const [openModal, setOpenModal] = useState(false);
@@ -39,7 +38,6 @@ export default function Builder() {
     title: L("مطور واجهات أمامية وتجربة مستخدم", "Senior Frontend & UI Developer"),
     email: "alex.morgan@email.com",
     phone: "+20 100 123 4567",
-    link: "https://linkedin.com",
     summary: L("متخصص بخبرة تزيد عن 4 سنوات في بناء تطبيقات الويب السريعة والمتجاوبة وتحسين تجربة المستخدم ورفع كفاءة الأداء.", "Results-driven professional with 4+ years of experience building scalable web applications and intuitive user interfaces."),
     exp: L("مطور واجهات أول — شركة تقنية المستقبل (2023 - الآن)\nمطور ويب — استوديو الإبداع الرقمي (2021 - 2023)", "Senior Frontend Developer — Future Tech (2023 - Present)\nWeb Developer — Digital Studio (2021 - 2023)"),
     edu: L("بكالوريوس علوم الحاسب — جامعة القاهرة (2020)", "B.Sc. in Computer Science — Cairo University (2020)"),
@@ -52,13 +50,7 @@ export default function Builder() {
 
   const hasData = Object.values(d).some((val) => val.trim() !== "");
   const v = hasData ? d : sample;
-  const activePhoto = hideAvatar ? "" : ph || (!hasData ? "/avatar.png.jpg": "");
-
-  const qrPayload = v.link.trim()
-    ? v.link.trim()
-    : `BEGIN:VCARD\nVERSION:3.0\nFN:${v.name}\nTITLE:${v.title}\nTEL:${v.phone}\nEMAIL:${v.email}\nEND:VCARD`;
-  const qrHex = c.replace("#", "");
-  const qrUrl = `https://qrserver.com{qrHex}&bgcolor=ffffff&margin=4&data=${encodeURIComponent(qrPayload)}`;
+  const activePhoto = hideAvatar ? "" : ph || (!hasData ? "/avatar.png.jpg" : "");
 
   const analyzeJD = () => {
     if (!jdText.trim()) return null;
@@ -159,25 +151,17 @@ export default function Builder() {
 
       {twoCol ? (
         <div className="grid grid-cols-3 h-full">
-          <aside className="col-span-1 p-5 flex flex-col justify-between" style={{ backgroundColor: tpl === 3 ? c : `${c}15`, color: tpl === 3 ? "#fff" : "#1e293b" }}>
-            <div className="space-y-4">
-              {activePhoto && <img src={activePhoto} alt="" className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow bg-white" />}
-              <div className="text-center">
-                <h1 className="text-xl font-extrabold">{v.name}</h1>
-                <p className="text-xs mt-1 font-semibold" style={tpl === 7 ? { color: c } : {}}>{v.title}</p>
-              </div>
-              <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>
-                {v.email && <p className="break-all">{v.email}</p>}
-                {v.phone && <p>{v.phone}</p>}
-              </div>
-                              <div style={tpl === 3 ? { color: "#fff" } : {}}>{secs.filter(([k]) => sideKeys.includes(k)).map((s) => renderSec(s, true))}</div>
+          <aside className="col-span-1 p-5 flex flex-col gap-4" style={{ backgroundColor: tpl === 3 ? c : `${c}15`, color: tpl === 3 ? "#fff" : "#1e293b" }}>
+            {activePhoto && <img src={activePhoto} alt="" className="h-24 w-24 rounded-full object-cover mx-auto border-4 border-white shadow bg-white" />}
+            <div className="text-center">
+              <h1 className="text-xl font-extrabold">{v.name}</h1>
+              <p className="text-xs mt-1 font-semibold" style={tpl === 7 ? { color: c } : {}}>{v.title}</p>
             </div>
-            {showQr && (
-              <div className="flex flex-col items-center pt-2">
-                <img src={qrUrl} alt="QR" className="w-16 h-16 rounded-lg bg-white p-1 shadow" />
-                <span className="text-[9px] mt-1 opacity-80">{v.link ? L("امسح لزيارة الرابط", "Scan Portfolio") : L("امسح لحفظ الرقم", "Scan Contact")}</span>
-              </div>
-            )}
+            <div className={`text-xs space-y-1 border-y py-2.5 ${tpl === 3 ? "border-white/25" : "border-slate-300"}`}>
+              {v.email && <p className="break-all">{v.email}</p>}
+              {v.phone && <p>{v.phone}</p>}
+            </div>
+            <div style={tpl === 3 ? { color: "#fff" } : {}}>{secs.filter(([k]) => sideKeys.includes(k)).map((s) => renderSec(s, true))}</div>
           </aside>
           <div className="col-span-2 p-6 overflow-y-auto">{secs.filter(([k]) => !sideKeys.includes(k)).map((s) => renderSec(s, false))}</div>
         </div>
@@ -198,12 +182,6 @@ export default function Builder() {
             </header>
           )}
           {secs.map((s) => renderSec(s, tpl === 8))}
-          {showQr && (
-            <div className="absolute bottom-6 end-6 flex flex-col items-center bg-white/95 p-1.5 rounded-lg border border-slate-200 shadow-sm">
-              <img src={qrUrl} alt="QR" className="w-16 h-16" />
-              <span className="text-[9px] text-slate-500 mt-0.5 font-medium">{v.link ? L("الرابط الشخصي", "Portfolio / LinkedIn") : L("بيانات التواصل", "vCard Contact")}</span>
-            </div>
-          )}
         </>
       )}
     </div>
@@ -289,22 +267,16 @@ export default function Builder() {
             {templates.map((t, idx) => <button key={t.id} onClick={() => pickTpl(t.id, idx)} className={`h-1.5 rounded-full transition-all ${tpl === t.id ? "w-5 bg-cyan2" : "w-1.5 bg-white/25"}`} />)}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
-            <div className="flex items-center gap-2">
-              <span className="text-xs opacity-75">{L("اللون:", "Color:")}</span>
-              {colors.map((x) => <button key={x} onClick={() => setC(x)} style={{ background: x }} className={`h-6 w-6 rounded-full transition ${c === x ? "ring-2 ring-white scale-110" : "opacity-80"}`} />)}
-            </div>
-            <button onClick={() => setShowQr(!showQr)} className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition ${showQr ? "border-cyan2 bg-cyan2/15 text-cyan2" : "glass border-white/15 opacity-70"}`}>
-              <QrCode size={14} />
-              <span>{showQr ? L("QR مفعّل", "QR On") : L("إضافة QR", "Add QR")}</span>
-            </button>
+          <div className="flex items-center gap-2 pt-2 border-t border-white/10">
+            <span className="text-xs opacity-75">{L("اللون:", "Color:")}</span>
+            {colors.map((x) => <button key={x} onClick={() => setC(x)} style={{ background: x }} className={`h-6 w-6 rounded-full transition ${c === x ? "ring-2 ring-white scale-110" : "opacity-80"}`} />)}
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <label className="btn cursor-pointer w-fit text-sm">
             {L("رفع صورة شخصية", "Upload photo")}
-             <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { setPh(String(r.result)); setHideAvatar(false); }; r.readAsDataURL(f); }} />
+            <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.item(0); if (!f) return; const r = new FileReader(); r.onload = () => { setPh(String(r.result)); setHideAvatar(false); }; r.readAsDataURL(f); }} />
           </label>
           {activePhoto && (
             <button onClick={() => { setPh(""); setHideAvatar(true); }} className="glass px-3 py-2 rounded-lg text-xs text-rose-400 hover:border-rose-400 flex items-center gap-1">
@@ -320,7 +292,6 @@ export default function Builder() {
           {fld("email", L("البريد الإلكتروني", "Email"))}
           {fld("phone", L("رقم الهاتف", "Phone"))}
         </div>
-        {fld("link", L("رابط LinkedIn أو معرض الأعمال (يُحوّل تلقائياً إلى QR)", "LinkedIn / Portfolio URL (Auto QR)"))}
 
         {secs.map(([k, t]) => fld(k, t + (k === "summary" || k === "skills" ? "" : ` (${L("سطر لكل بند", "one item per line")})`), k === "skills" ? 2 : 3))}
 
@@ -353,4 +324,3 @@ export default function Builder() {
     </div>
   );
 }
-
