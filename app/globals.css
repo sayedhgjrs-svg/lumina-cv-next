@@ -1,12 +1,118 @@
+# تحديث قواعد الطباعة في app/globals.css
+
 @tailwind base;@tailwind components;@tailwind utilities;
-:root{--bg1:#0B0F19;--bg2:#161B33;--fg:#e5e7eb;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.1);--inp:rgba(255,255,255,.06);--inpfg:#fff}
-[data-theme=light]{--bg1:#f8fafc;--bg2:#dbeafe;--fg:#0f172a;--card:rgba(255,255,255,.85);--bd:rgba(15,23,42,.12);--inp:#fff;--inpfg:#0f172a}
-[data-theme=light] .text-gray-300,[data-theme=light] .text-gray-400{color:#475569}
-[data-theme=light] .text-cyan2{color:#0f766e}
-[data-theme=light] .bg-black\/30{background:#f1f5f9}
-body{background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--fg);min-height:100vh}
-.glass{background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(12px);border-radius:1rem}
-.btn{background:linear-gradient(90deg,#00F5D4,#8B5CF6);color:#0B0F19;font-weight:700;border-radius:.75rem;padding:.6rem 1.2rem;display:inline-flex;gap:.5rem;align-items:center}
-.inp{width:100%;background:var(--inp);border:1px solid var(--bd);border-radius:.6rem;padding:.55rem .8rem;color:var(--inpfg)}
-.grad-text{background:linear-gradient(90deg,#00F5D4,#8B5CF6);-webkit-background-clip:text;color:transparent}
-@media print{body *{visibility:hidden}#cv-preview,#cv-preview *{visibility:visible}#cv-preview{position:absolute;inset:0;box-shadow:none}}
+
+:root {
+  --bg1: #0B0F19;
+  --bg2: #161B33;
+  --fg: #e5e7eb;
+  --card: rgba(255, 255, 255, .05);
+  --bd: rgba(255, 255, 255, .1);
+  --inp: rgba(255, 255, 255, .06);
+  --inpfg: #fff;
+}
+
+[data-theme=light] {
+  --bg1: #f8fafc;
+  --bg2: #dbeafe;
+  --fg: #0f172a;
+  --card: rgba(255, 255, 255, .85);
+  --bd: rgba(15, 23, 42, .12);
+  --inp: #fff;
+  --inpfg: #0f172a;
+}
+
+[data-theme=light] .text-gray-300,
+[data-theme=light] .text-gray-400 {
+  color: #475569;
+}
+
+[data-theme=light] .text-cyan2 {
+  color: #0f766e;
+}
+
+[data-theme=light] .bg-black\/30 {
+  background: #f1f5f9;
+}
+
+body {
+  background: linear-gradient(160deg, var(--bg1), var(--bg2)) fixed;
+  color: var(--fg);
+  min-height: 100vh;
+}
+
+.glass {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+}
+
+.btn {
+  background: linear-gradient(90deg, #00F5D4, #8B5CF6);
+  color: #0B0F19;
+  font-weight: 700;
+  border-radius: .75rem;
+  padding: .6rem 1.2rem;
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+}
+
+.inp {
+  width: 100%;
+  background: var(--inp);
+  border: 1px solid var(--bd);
+  border-radius: .6rem;
+  padding: .55rem .8rem;
+  color: var(--inpfg);
+}
+
+.grad-text {
+  background: linear-gradient(90deg, #00F5D4, #8B5CF6);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* قواعد الطباعة المخصصة لإخراج السيرة الذاتية في صفحة A4 واحدة فقط */@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #cv-preview,
+  #cv-preview * {
+    visibility: visible;
+  }
+
+  #cv-preview {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+}
+
+
