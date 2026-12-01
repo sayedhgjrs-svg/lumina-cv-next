@@ -52,7 +52,7 @@ export default function Builder() {
 
   const hasData = Object.values(d).some((val) => val.trim() !== "");
   const v = hasData ? d : sample;
-  const activePhoto = hideAvatar ? "" : ph || (!hasData ? "/avatar.png" : "");
+  const activePhoto = hideAvatar ? "" : ph || (!hasData ? "/avatar.png.jpg": "");
 
   const qrPayload = v.link.trim()
     ? v.link.trim()
