@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Copy, ArrowLeftRight, Download, FileText, Image as ImageIcon, Layers, Scissors, RotateCw } from "lucide-react";
+import { Copy, ArrowLeftRight, Download, FileText, Image as ImageIcon, Layers, Scissors, RotateCw, Stamp } from "lucide-react";
 import { useLang } from "@/components/Providers";
 import { PDFDocument, degrees } from "pdf-lib";
 import QRCode from "qrcode";
@@ -44,6 +44,8 @@ export default function Tools() {
   const [pdfFiles, setPdfFiles] = useState([]);
   const [pdfPages, setPdfPages] = useState("1");
   const [pdfRot, setPdfRot] = useState(90);
+  const [wmText, setWmText] = useState("CONFIDENTIAL");
+  const [wmOpacity, setWmOpacity] = useState(0.25);
   const [pdfBusy, setPdfBusy] = useState(false);
   const [pdfMsg, setPdfMsg] = useState("");
 
@@ -67,6 +69,24 @@ export default function Tools() {
     link.download = name;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const renderTextWatermarkPng = async (text, opacity) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 450;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((-32 * Math.PI) / 180);
+    ctx.font = "bold 64px sans-serif";
+    ctx.fillStyle = `rgba(100, 116, 139, ${opacity})`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+    return canvas.toDataURL("image/png");
   };
 
   const handlePdfAction = async () => {
@@ -101,6 +121,23 @@ export default function Tools() {
         const doc = await PDFDocument.load(await pdfFiles[0].arrayBuffer());
         doc.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + Number(pdfRot)) % 360)));
         downloadBlob(await doc.save(), "lumina-rotated.pdf");
+      } else if (pdfMode === "watermark") {
+        if (!wmText.trim()) throw new Error("Empty watermark");
+        const doc = await PDFDocument.load(await pdfFiles[0].arrayBuffer());
+        const pngDataUrl = await renderTextWatermarkPng(wmText.trim(), wmOpacity);
+        const pngImage = await doc.embedPng(pngDataUrl);
+        doc.getPages().forEach((page) => {
+          const { width, height } = page.getSize();
+          const wmWidth = width * 0.78;
+          const wmHeight = (pngImage.height / pngImage.width) * wmWidth;
+          page.drawImage(pngImage, {
+            x: (width - wmWidth) / 2,
+            y: (height - wmHeight) / 2,
+            width: wmWidth,
+            height: wmHeight
+          });
+        });
+        downloadBlob(await doc.save(), "lumina-watermarked.pdf");
       } else if (pdfMode === "img2pdf") {
         const doc = await PDFDocument.create();
         for (const f of pdfFiles) {
@@ -113,7 +150,7 @@ export default function Tools() {
       }
       setPdfMsg(L("تم تجهيز وتحميل الملف بنجاح!", "File processed and downloaded!"));
     } catch {
-      setPdfMsg(L("حدث خطأ، تأكد من صيغة الملفات أو أرقام الصفحات.", "Error processing file."));
+      setPdfMsg(L("حدث خطأ، تأكد من صيغة الملفات أو إدخال البيانات بشكل صحيح.", "Error processing file."));
     }
     setPdfBusy(false);
   };
@@ -178,85 +215,216 @@ export default function Tools() {
         ))}
       </div>
       <div className="glass p-5 space-y-4">
-        {tab === 0 && <textarea rows={4} className="inp" placeholder={L("اكتب مهامك، سطر لكل مهمة", "Your tasks, one per line")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />}
-        {tab === 1 && <><input className="inp" placeholder={L("اسمك", "Your name")} onChange={(e) => set("nm", e.target.value)} /><input className="inp" placeholder={L("الوظيفة", "Position")} onChange={(e) => set("pos", e.target.value)} /><input className="inp" placeholder={L("الشركة", "Company")} onChange={(e) => set("co", e.target.value)} /></>}
-        {tab === 2 && <><input className="inp" placeholder={L("التخصص", "Field")} onChange={(e) => set("f", e.target.value)} /><input className="inp" placeholder={L("المهارات", "Skills")} onChange={(e) => set("sk", e.target.value)} /></>}
-        {tab === 3 && <><textarea rows={3} className="inp" placeholder={L("نص السيرة", "CV text")} onChange={(e) => set("cv", e.target.value)} /><textarea rows={3} className="inp" placeholder={L("الوصف الوظيفي", "Job description")} onChange={(e) => set("jd", e.target.value)} /></>}
+        {tab === 0 && (
+          <textarea rows={4} className="inp" placeholder={L("اكتب مهامك اليومية (سطر لكل مهمة)...", "Enter daily tasks (one per line)...")} value={a.t || ""} onChange={(e) => set("t", e.target.value)} />
+        )}
+
+        {tab === 1 && (
+          <div className="grid md:grid-cols-3 gap-3">
+            <input className="inp" placeholder={L("اسمك", "Your name")} value={a.nm || ""} onChange={(e) => set("nm", e.target.value)} />
+            <input className="inp" placeholder={L("المسمى الوظيفي", "Job title")} value={a.pos || ""} onChange={(e) => set("pos", e.target.value)} />
+            <input className="inp" placeholder={L("اسم الشركة", "Company")} value={a.co || ""} onChange={(e) => set("co", e.target.value)} />
+          </div>
+        )}
+
+        {tab === 2 && (
+          <div className="grid md:grid-cols-2 gap-3">
+            <input className="inp" placeholder={L("تخصصك", "Your specialty")} value={a.f || ""} onChange={(e) => set("f", e.target.value)} />
+            <input className="inp" placeholder={L("أبرز مهاراتك", "Top skills")} value={a.sk || ""} onChange={(e) => set("sk", e.target.value)} />
+          </div>
+        )}
+
+        {tab === 3 && (
+          <div className="grid md:grid-cols-2 gap-3">
+            <textarea rows={5} className="inp" placeholder={L("نص السيرة الذاتية...", "Paste CV text...")} value={a.cv || ""} onChange={(e) => set("cv", e.target.value)} />
+            <textarea rows={5} className="inp" placeholder={L("نص إعلان الوظيفة...", "Paste Job Description...")} value={a.jd || ""} onChange={(e) => set("jd", e.target.value)} />
+          </div>
+        )}
+
+        {tab <= 3 && out && (
+          <div className="p-4 rounded-xl bg-black/30 space-y-2">
+            <pre className="whitespace-pre-wrap text-sm font-sans">{out}</pre>
+            <button onClick={() => copy(out)} className="glass px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 hover:border-cyan2">
+              <Copy size={13} /> {L("نسخ النتيجة", "Copy")}
+            </button>
+          </div>
+        )}
+
         {tab === 4 && (
-          <div className="space-y-3">
-            <input type="number" className="inp" value={amt} onChange={(e) => setAmt(e.target.value)} />
-            <div className="grid grid-cols-2 gap-2">
-              <select className="inp" value={c1} onChange={(e) => setC1(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
-              <select className="inp" value={c2} onChange={(e) => setC2(e.target.value)}>{CURR.map((c) => <option key={c} value={c} className="text-black">{c}</option>)}</select>
+          <div className="space-y-4">
+            <div className="grid md:grid-cols-3 gap-3 items-center">
+              <input type="number" className="inp" value={amt} onChange={(e) => setAmt(e.target.value)} />
+              <div className="flex items-center gap-2">
+                <select className="inp" value={c1} onChange={(e) => setC1(e.target.value)}>{CURR.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+                <button onClick={() => { setC1(c2); setC2(c1); }} className="glass p-2.5 rounded-lg"><ArrowLeftRight size={16} /></button>
+                <select className="inp" value={c2} onChange={(e) => setC2(e.target.value)}>{CURR.map((x) => <option key={x} value={x}>{x}</option>)}</select>
+              </div>
+              <div className="glass p-3 text-center font-extrabold text-lg text-cyan2">{conv} {c2}</div>
             </div>
-            <button onClick={() => { setC1(c2); setC2(c1); }} className="glass px-3 py-1 text-xs flex items-center gap-1"><ArrowLeftRight size={14} /> {L("تبديل", "Swap")}</button>
-            <div className="bg-black/30 p-4 rounded-xl text-center"><p className="text-2xl font-extrabold grad-text">{Number(conv).toLocaleString()} {c2}</p></div>
           </div>
         )}
+
         {tab === 5 && (
-          <div className="space-y-3">
-            <input type="number" className="inp" placeholder={L("الراتب الإجمالي", "Gross Salary")} value={gross} onChange={(e) => setGross(e.target.value)} />
-            <div className="grid grid-cols-2 gap-2">
-              <input type="number" className="inp" placeholder={L("الضرائب %", "Tax %")} value={tax} onChange={(e) => setTax(e.target.value)} />
-              <input type="number" className="inp" placeholder={L("التأمينات %", "Insurance %")} value={ins} onChange={(e) => setIns(e.target.value)} />
+          <div className="space-y-4">
+            <div className="grid md:grid-cols-3 gap-3">
+              <div>
+                <label className="text-xs opacity-75">{L("الراتب الإجمالي", "Gross Salary")}</label>
+                <input type="number" className="inp mt-1" value={gross} onChange={(e) => setGross(e.target.value)} />
+              </div>
+              <div>
+                <label className="text-xs opacity-75">{L("الضرائب (%)", "Tax (%)")}</label>
+                <input type="number" className="inp mt-1" value={tax} onChange={(e) => setTax(e.target.value)} />
+              </div>
+              <div>
+                <label className="text-xs opacity-75">{L("التأمينات (%)", "Insurance (%)")}</label>
+                <input type="number" className="inp mt-1" value={ins} onChange={(e) => setIns(e.target.value)} />
+              </div>
             </div>
-            <div className="bg-black/30 p-4 rounded-xl text-center space-y-1">
-              <p className="text-xs opacity-75">{L("صافي الراتب الشهري", "Net Monthly Salary")}</p>
-              <p className="text-2xl font-extrabold grad-text">{netM.toLocaleString()}</p>
-              <p className="text-xs text-cyan2">{L("السنوي:", "Yearly:")} {(netM * 12).toLocaleString()}</p>
+            <div className="glass p-4 flex items-center justify-between">
+              <span className="font-bold">{L("صافي الراتب الشهري:", "Net Monthly Salary:")}</span>
+              <span className="text-2xl font-extrabold text-cyan2">{netM.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
             </div>
           </div>
         )}
+
         {tab === 6 && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[{ id: "merge", icon: Layers, label: L("دمج PDF", "Merge PDFs") }, { id: "split", icon: Scissors, label: L("استخراج صفحات", "Split") }, { id: "rotate", icon: RotateCw, label: L("تدوير", "Rotate") }, { id: "img2pdf", icon: ImageIcon, label: L("صور لـ PDF", "Images → PDF") }].map((m) => (
-                <button key={m.id} onClick={() => { setPdfMode(m.id); setPdfFiles([]); setPdfMsg(""); }} className={`p-3 rounded-xl text-xs font-bold flex flex-col items-center gap-1.5 ${pdfMode === m.id ? "btn" : "glass"}`}><m.icon size={18} /><span>{m.label}</span></button>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+              {[
+                ["merge", L("دمج PDF", "Merge PDFs"), Layers],
+                ["split", L("تقسيم واستخراج", "Split"), Scissors],
+                ["rotate", L("تدوير الصفحات", "Rotate"), RotateCw],
+                ["watermark", L("علامة مائية", "Watermark"), Stamp],
+                ["img2pdf", L("صور إلى PDF", "Images → PDF"), ImageIcon]
+              ].map(([m, label, Icon]) => (
+                <button
+                  key={m}
+                  onClick={() => { setPdfMode(m); setPdfFiles([]); setPdfMsg(""); }}
+                  className={`p-3 rounded-xl flex flex-col items-center justify-center gap-1.5 border text-xs font-bold transition ${
+                    pdfMode === m ? "btn border-transparent" : "glass border-white/10 hover:border-cyan2"
+                  }`}
+                >
+                  <Icon size={18} />
+                  <span>{label}</span>
+                </button>
               ))}
             </div>
-            <label className="block border-2 border-dashed border-white/20 rounded-xl p-6 text-center cursor-pointer">
-              <FileText className="mx-auto mb-2 opacity-75" size={28} />
-              <span className="text-sm font-semibold block">{pdfFiles.length ? L(`تم اختيار ${pdfFiles.length} ملف`, `${pdfFiles.length} file(s)`) : L("اضغط لاختيار الملفات", "Click to select files")}</span>
-              <input type="file" className="hidden" multiple={pdfMode === "merge" || pdfMode === "img2pdf"} accept={pdfMode === "img2pdf" ? "image/jpeg,image/png" : "application/pdf"} onChange={(e) => setPdfFiles(Array.from(e.target.files || []))} />
+
+            {pdfMode === "split" && (
+              <input className="inp" placeholder={L("أرقام الصفحات (مثال: 1, 3-5)", "Pages to extract (e.g. 1, 3-5)")} value={pdfPages} onChange={(e) => setPdfPages(e.target.value)} />
+            )}
+
+            {pdfMode === "rotate" && (
+              <select className="inp" value={pdfRot} onChange={(e) => setPdfRot(e.target.value)}>
+                <option value={90}>{L("تدوير 90° مع عقارب الساعة", "Rotate 90° Clockwise")}</option>
+                <option value={180}>{L("تدوير 180°", "Rotate 180°")}</option>
+                <option value={270}>{L("تدوير 90° عكس عقارب الساعة", "Rotate 90° Counter-Clockwise")}</option>
+              </select>
+            )}
+
+            {pdfMode === "watermark" && (
+              <div className="grid md:grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs opacity-75">{L("نص العلامة المائية (عربي أو إنجليزي)", "Watermark Text")}</label>
+                  <input className="inp mt-1" placeholder={L("مثال: سري للغاية أو اسمك", "e.g. CONFIDENTIAL or Your Name")} value={wmText} onChange={(e) => setWmText(e.target.value)} />
+                </div>
+                <div>
+                  <label className="text-xs opacity-75">{L("درجة الشفافية:", "Opacity:")} {Math.round(wmOpacity * 100)}%</label>
+                  <input type="range" min="0.1" max="0.8" step="0.05" className="w-full mt-2.5" value={wmOpacity} onChange={(e) => setWmOpacity(parseFloat(e.target.value))} />
+                </div>
+              </div>
+            )}
+
+            <label className="border-2 border-dashed border-white/20 hover:border-cyan2 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition">
+              <FileText size={28} className="opacity-70 mb-2" />
+              <span className="text-sm font-medium">
+                {pdfFiles.length
+                  ? `${pdfFiles.length} ${L("ملف محدد", "file(s) selected")}`
+                  : L("اضغط لاختيار الملفات", "Click to select files")}
+              </span>
+              <input
+                type="file"
+                hidden
+                multiple={pdfMode === "merge" || pdfMode === "img2pdf"}
+                accept={pdfMode === "img2pdf" ? "image/png,image/jpeg" : "application/pdf"}
+                onChange={(e) => setPdfFiles(Array.from(e.target.files || []))}
+              />
             </label>
-            {pdfMode === "split" && <input className="inp" placeholder={L("أرقام الصفحات (مثال: 1-3, 5)", "Pages (e.g. 1-3, 5)")} value={pdfPages} onChange={(e) => setPdfPages(e.target.value)} />}
-            {pdfMode === "rotate" && <select className="inp" value={pdfRot} onChange={(e) => setPdfRot(e.target.value)}><option value={90} className="text-black">90°</option><option value={180} className="text-black">180°</option><option value={270} className="text-black">270°</option></select>}
-            <button disabled={!pdfFiles.length || pdfBusy} onClick={handlePdfAction} className="btn w-full justify-center disabled:opacity-50"><Download size={16} />{pdfBusy ? L("جاري المعالجة...", "Processing...") : L("تنفيذ وتحميل", "Process & Download")}</button>
-            {pdfMsg && <p className="text-xs text-center">{pdfMsg}</p>}
+
+            <button onClick={handlePdfAction} disabled={pdfBusy || !pdfFiles.length} className="btn w-full justify-center disabled:opacity-50">
+              <Download size={16} />
+              {pdfBusy ? L("جاري المعالجة...", "Processing...") : L("تنفيذ وتحميل الملف", "Process & Download")}
+            </button>
+            {pdfMsg && <p className="text-xs text-center text-cyan2 font-medium">{pdfMsg}</p>}
           </div>
         )}
+
         {tab === 7 && (
           <div className="space-y-4">
-            <label className="block border-2 border-dashed border-white/20 rounded-xl p-6 text-center cursor-pointer">
-              <ImageIcon className="mx-auto mb-2 opacity-75" size={28} />
-              <span className="text-sm font-semibold block">{imgFile ? imgFile.name : L("اختر صورة لضغطها", "Select an image")}</span>
-              <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; setImgFile(f); compressImage(f, imgQual); }} />
-            </label>
-            <div>
-              <div className="flex justify-between text-xs mb-1"><span>{L("جودة الضغط", "Quality")}</span><span>{Math.round(imgQual * 100)}%</span></div>
-              <input type="range" min="0.1" max="0.95" step="0.05" value={imgQual} onChange={(e) => { const q = parseFloat(e.target.value); setImgQual(q); compressImage(imgFile, q); }} className="w-full" />
+            <div className="flex items-center gap-3">
+              <label className="btn cursor-pointer">
+                {L("اختر صورة لضغطها", "Select Image")}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.item(0);
+                    setImgFile(f);
+                    compressImage(f, imgQual);
+                  }}
+                />
+              </label>
+              <div className="flex-1">
+                <label className="text-xs opacity-75">{L("الجودة:", "Quality:")} {Math.round(imgQual * 100)}%</label>
+                <input
+                  type="range"
+                  min="0.2"
+                  max="0.95"
+                  step="0.05"
+                  className="w-full"
+                  value={imgQual}
+                  onChange={(e) => {
+                    const q = parseFloat(e.target.value);
+                    setImgQual(q);
+                    if (imgFile) compressImage(imgFile, q);
+                  }}
+                />
+              </div>
             </div>
             {imgOut && (
-              <div className="bg-black/30 p-4 rounded-xl text-center space-y-3">
-                <div className="flex justify-around text-xs"><span>{L("الأصلي:", "Original:")} <b>{imgOut.oldSize} KB</b></span><span className="text-cyan2">{L("المضغوط:", "Compressed:")} <b>{imgOut.newSize} KB</b></span></div>
-                <a href={imgOut.url} download={imgOut.name} className="btn inline-flex"><Download size={16} />{L("تحميل الصورة", "Download Image")}</a>
+              <div className="glass p-4 flex items-center justify-between">
+                <div className="text-xs space-y-1">
+                  <p>{L("الحجم الأصلي:", "Original:")} <b>{imgOut.oldSize} KB</b></p>
+                  <p className="text-cyan2">{L("الحجم الجديد:", "Compressed:")} <b>{imgOut.newSize} KB</b></p>
+                </div>
+                <a href={imgOut.url} download={imgOut.name} className="btn text-xs py-2 px-3">
+                  <Download size={14} /> {L("تحميل", "Download")}
+                </a>
               </div>
             )}
           </div>
         )}
+
         {tab === 8 && (
-          <div className="space-y-4">
-            <input className="inp" placeholder={L("اكتب الرابط أو النص هنا", "Enter URL or text")} value={qrText} onChange={(e) => setQrText(e.target.value)} />
-            <div className="flex items-center gap-3 text-sm"><span>{L("لون الباركود:", "Color:")}</span><input type="color" value={qrColor} onChange={(e) => setQrColor(e.target.value)} className="h-8 w-14 rounded cursor-pointer bg-transparent" /></div>
+          <div className="grid md:grid-cols-2 gap-4 items-center">
+            <div className="space-y-3">
+              <input className="inp" placeholder={L("الرابط أو النص...", "URL or text...")} value={qrText} onChange={(e) => setQrText(e.target.value)} />
+              <div className="flex items-center gap-2">
+                <span className="text-xs">{L("لون الرمز:", "QR Color:")}</span>
+                <input type="color" value={qrColor} onChange={(e) => setQrColor(e.target.value)} className="h-8 w-12 rounded cursor-pointer bg-transparent" />
+              </div>
+            </div>
             {qrUrl && (
-              <div className="bg-black/30 p-4 rounded-xl text-center space-y-3">
-                <img src={qrUrl} alt="QR" className="mx-auto rounded-lg bg-white p-2 w-44 h-44" />
-                <a href={qrUrl} download="lumina-qr.png" className="btn inline-flex"><Download size={16} />{L("تحميل PNG", "Download PNG")}</a>
+              <div className="flex flex-col items-center gap-2">
+                <img src={qrUrl} alt="QR" className="w-40 h-40 rounded-xl bg-white p-2" />
+                <a href={qrUrl} download="lumina-qr.png" className="btn text-xs py-1.5 px-3">
+                  <Download size={14} /> {L("تحميل QR", "Download QR")}
+                </a>
               </div>
             )}
           </div>
         )}
-        {tab < 4 && out && <><pre className="whitespace-pre-wrap text-sm bg-black/30 p-4 rounded-lg">{out}</pre><button onClick={() => copy(out)} className="btn"><Copy size={16} />{L("نسخ", "Copy")}</button></>}
       </div>
     </div>
   );
