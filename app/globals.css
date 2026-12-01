@@ -1,6 +1,6 @@
-# تحديث قواعد الطباعة في app/globals.css
-
-@tailwind base;@tailwind components;@tailwind utilities;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --bg1: #0B0F19;
@@ -73,18 +73,14 @@ body {
   -webkit-background-clip: text;
   color: transparent;
 }
-/* قواعد الطباعة المخصصة لإخراج السيرة الذاتية في صفحة A4 واحدة فقط */@page {
-  size: A4 portrait;
-  margin: 0;
-}
+
 @media print {
   html,
   body {
-    width: 210mm;
-    height: 297mm;
+    background: #ffffff !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
+    height: 100% !important;
     overflow: hidden !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
@@ -101,18 +97,12 @@ body {
 
   #cv-preview {
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 210mm !important;
-    height: 297mm !important;
-    max-height: 297mm !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
     margin: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     overflow: hidden !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
   }
 }
-
-
