@@ -27,29 +27,49 @@ export default function CookieBanner() {
 
   return (
     <div
-      style={{ zIndex: 9999 }}
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 sm:max-w-sm glass p-4 shadow-2xl border border-cyan2/40 bg-slate-900/95 backdrop-blur-md"
+      style={{
+        position: "fixed",
+        bottom: "18px",
+        left: "18px",
+        maxWidth: "340px",
+        zIndex: 99999,
+        backgroundColor: "#0f172a",
+        border: "1px solid rgba(56, 189, 248, 0.45)",
+        borderRadius: "14px",
+        padding: "16px",
+        boxShadow: "0 12px 32px rgba(0, 0, 0, 0.65)",
+        color: "#f1f5f9"
+      }}
     >
-      <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">
+      <p style={{ fontSize: "13px", lineHeight: "1.6", margin: 0 }}>
         {L(
           "نستخدم ملفات تعريف الارتباط لتحسين تجربتك وتحليل الزيارات وعرض إعلانات مخصصة. راجع ",
           "We use cookies to improve your experience, analyze traffic, and serve personalized ads. Read our "
         )}
-        <Link href="/cookies" className="text-cyan2 underline font-semibold">
+        <Link href="/cookies" style={{ color: "#38bdf8", textDecoration: "underline", fontWeight: "bold" }}>
           {L("سياسة الكوكيز", "Cookie Policy")}
         </Link>
         .
       </p>
-      <div className="mt-3 flex gap-2 justify-end">
+      <div style={{ marginTop: "12px", display: "flex", gap: "8px", justifyContent: "flex-end" }}>
         <button
           onClick={() => handleChoice("rejected")}
-          className="px-3 py-1.5 text-xs rounded-lg border border-white/20 text-gray-300 hover:bg-white/10 cursor-pointer"
+          style={{
+            padding: "6px 12px",
+            fontSize: "12px",
+            borderRadius: "8px",
+            border: "1px solid rgba(255,255,255,0.25)",
+            background: "transparent",
+            color: "#cbd5e1",
+            cursor: "pointer"
+          }}
         >
           {L("رفض", "Decline")}
         </button>
         <button
           onClick={() => handleChoice("accepted")}
-          className="btn !py-1.5 !px-4 !text-xs cursor-pointer"
+          className="btn"
+          style={{ padding: "6px 16px", fontSize: "12px", cursor: "pointer" }}
         >
           {L("موافق", "Accept")}
         </button>
