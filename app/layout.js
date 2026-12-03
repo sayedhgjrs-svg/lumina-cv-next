@@ -4,6 +4,7 @@ import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FloatingTools from "@/components/FloatingTools";
+import CookieBanner from "@/CookieBanner";
 
 const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700", "800"] });
 
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           <main className="max-w-6xl mx-auto px-4 py-8 min-h-screen">{children}</main>
           <FloatingTools />
+          <CookieBanner />
           <Footer />
         </Providers>
       </body>
