@@ -27,11 +27,15 @@ export default function Tools() {
   const [c2, setC2] = useState("SAR");
   const [rates, setRates] = useState(DEF_RATES);
 
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("tab");
+   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = params.get("tab");
+    const m = params.get("mode");
     if (p !== null && !isNaN(Number(p))) setTab(Number(p));
+    if (m) setPdfMode(m);
     fetch("https://er-api.com").then((r) => r.json()).then((d) => d?.rates && setRates(d.rates)).catch(() => {});
   }, []);
+
 
   const conv = rates[c1] && rates[c2] ? (((parseFloat(amt) || 0) / rates[c1]) * rates[c2]).toFixed(2) : "0";
   const [gross, setGross] = useState("10000");
