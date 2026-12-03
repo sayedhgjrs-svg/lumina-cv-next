@@ -11,6 +11,10 @@ const cairo = Cairo({ subsets: ["arabic", "latin"], weight: ["400", "600", "700"
 export const metadata = {
   title: "Lumina CV ✨",
   description: "Free bilingual CV builder and career tools"
+    verification: {
+    google: 'S-rh_-RW8zgz3SAFzh5DJBPRVv0ejYZPQc0qQrPbCbg',
+  },
+
 };
 
 export default function RootLayout({ children }) {
