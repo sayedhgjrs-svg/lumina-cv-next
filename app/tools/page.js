@@ -430,6 +430,42 @@ export default function Tools() {
           </div>
         )}
       </div>
+                )}
+      </div>
+                     <div className="mt-10 p-6 rounded-2xl glass border border-cyan2/40 text-center space-y-3">
+        <h3 className="text-lg sm:text-xl font-bold">
+          {L("خلصت تجهيز ورقك؟ ابعت الكنز ده لصاحبك! 🚀", "Done preparing your files? Share this with a friend! 🚀")}
+        </h3>
+        <p className="text-xs sm:text-sm text-gray-300 max-w-xl mx-auto leading-relaxed">
+          {L(
+            "لو الأدوات المجانية دي ساعدتك ووفرت عليك وقت ومجهود، شارك رابط الموقع مع صحابك أو دفعتك اللي بيدوروا على شغل!",
+            "If these free tools saved you time and effort, share the link with your friends who are job hunting!"
+          )}
+        </p>
+        <div className="flex gap-3 justify-center flex-wrap pt-2">
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              "لو بتدور على شغل أو بتحدث الـ CV بتاعك، الموقع ده كنز ومجاني 100% ومن غير تسجيل: بتعمل عليه CV عربي وإنجليزي، وبيفحصلك الـ CV هيعدي من الشركات (ATS) ولا لأ، وبيدمجلك الشهادات في ملف PDF واحد.. جربه وادعيلي:\nhttps://luminacv.net"
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn py-2 px-5 text-xs sm:text-sm font-bold"
+          >
+            {L("ابعت الموقع لصاحبك على واتساب 📲", "Share on WhatsApp 📲")}
+          </a>
+          <a
+            href="/builder"
+            className="glass px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:border-cyan2"
+          >
+            {L("اعمل CV احترافي مجاناً 📄", "Build Free CV 📄")}
+          </a>
+        </div>
+      </div>
+   
+    </div>
+  );
+}
+
     </div>
   );
 }
