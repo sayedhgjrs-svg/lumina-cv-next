@@ -222,7 +222,7 @@ export default function Home() {
             )}
           </p>
           <a
-            href={`https://wa.me{shareText}`}
+            href={`https://wa.me/?text=${shareText}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn mt-5 inline-flex items-center gap-2 font-bold px-6 py-3"
