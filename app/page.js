@@ -111,7 +111,8 @@ export default function Home() {
         <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-tight">
           {L("سيرتك الذاتية جاهزة تقنع أي شركة.. ", "Build a resume that ")}
           <span className="grad-text">
-            {L("في دقايق وببلاش!", "gets you hired fast!")}
+            {L("في دقايق ومجاناً!", "gets you hired fast!")}
+
           </span>
         </h1>
         <p className="mt-5 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
