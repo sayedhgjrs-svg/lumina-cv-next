@@ -10,8 +10,22 @@ import CookieBanner from "@/CookieBanner";
 const cairo = Cairo({ subsets: ["arabic", "latin"] });
 
 export const metadata = {
-  title: "Lumina CV ✨",
-  description: "Free bilingual CV builder and career tools",
+  metadataBase: new URL("https://luminacv.net"),
+  title: {
+    default: "عمل سيرة ذاتية احترافية مجاناً بدون تسجيل | Lumina CV",
+    template: "%s | Lumina CV - أدوات التوظيف الذكية",
+  },
+  description:
+    "اصنع CV احترافي عربي وإنجليزي متوافق مع أنظمة ATS في دقايق مجاناً. افحص سيرتك الذاتية، ادمج ملفات الـ PDF، واكتب رسالة التقديم بدون علامة مائية وبدون دفع أي رسوم.",
+  openGraph: {
+    title: "كنز مجاني لأي شاب بيدور على شغل! 🚀 | Lumina CV",
+    description:
+      "اعمل CV احترافي عربي وإنجليزي، وافحص هل هيعدي من الشركات (ATS) ولا لأ، وادمج شهاداتك في ملف PDF واحد.. ببلاش 100% ومن غير تسجيل!",
+    url: "https://luminacv.net",
+    siteName: "Lumina CV",
+    locale: "ar_EG",
+    type: "website",
+  },
   verification: {
     google: "S-rh_-RW8zgz3SAFzh5DJBPRVv0ejYZPQd...",
   },
