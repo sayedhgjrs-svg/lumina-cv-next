@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
     <html lang="ar" dir="rtl">
       <body className={cairo.className}>
         <Script
-          src="https://googletagmanager.com"
+          src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
