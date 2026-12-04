@@ -139,7 +139,7 @@ export default function Grads() {
             {L("افحص سيرتك أو اكتب رسالة الإيميل ✨", "Scan CV or Write Cover Letter ✨")}
           </Link>
           <a
-            href={`https://wa.me{shareText}`}
+            href={`https://wa.me/?text=${shareText}`}
             target="_blank"
             rel="noopener noreferrer"
             className="glass px-5 py-2.5 rounded-xl text-sm font-semibold hover:border-cyan2"
