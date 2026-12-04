@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+
 import { useState, useRef } from "react";
 import { Download, ChevronLeft, ChevronRight, Sparkles, Check, Maximize2, X, Eye, Target, Plus, Trash2 } from "lucide-react";
 import { useLang } from "@/components/Providers";
@@ -299,6 +301,26 @@ export default function Builder() {
           <Download size={16} />
           {L("تحميل السيرة الذاتية PDF", "Download PDF")}
         </button>
+                  <div className="mt-4 p-4 rounded-xl glass border border-cyan2/40 text-center space-y-2 print:hidden">
+          <p className="text-xs font-bold text-cyan2">
+            {L("🛑 استنى! متبعتش الـ CV قبل ما تفحصه", "🛑 Wait! Check your CV before sending")}
+          </p>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            {L(
+              "75% من السير الذاتية بتترفض آلياً بسبب أنظمة الشركات (ATS). افحص سيرتك دلوقتي مجاناً!",
+              "75% of resumes get rejected by ATS filters. Test your CV score now for free!"
+            )}
+          </p>
+          <div className="flex gap-2 justify-center pt-1 flex-wrap">
+            <Link href="/tools" className="btn py-1.5 px-4 text-xs font-bold">
+              {L("افحص سيرتي الآن (ATS) 🔍", "Scan CV Now (ATS) 🔍")}
+            </Link>
+            <Link href="/tools" className="glass px-3 py-1.5 rounded-lg text-xs hover:border-cyan2">
+              {L("اكتب رسالة الإيميل ✉️", "Write Cover Letter ✉️")}
+            </Link>
+          </div>
+        </div>
+
       </div>
 
       <div className="lg:sticky lg:top-20 lg:self-start space-y-2">
