@@ -431,7 +431,7 @@ export default function Tools() {
         )}
       </div>
                 )}
-      </div>
+      
                      <div className="mt-10 p-6 rounded-2xl glass border border-cyan2/40 text-center space-y-3">
         <h3 className="text-lg sm:text-xl font-bold">
           {L("خلصت تجهيز ورقك؟ ابعت الكنز ده لصاحبك! 🚀", "Done preparing your files? Share this with a friend! 🚀")}
@@ -466,6 +466,4 @@ export default function Tools() {
   );
 }
 
-    </div>
-  );
-}
+  
