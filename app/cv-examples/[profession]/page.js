@@ -1,8 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { Metadata } from 'next';
 
-const PROFESSIONS_DATA: Record<string, { title: string; summary: string; skills: string[] }> = {
+const PROFESSIONS_DATA = {
   "nursing": {
     title: "Registered Nurse (RN) CV Example & Template 2026",
     summary: "Compassionate Registered Nurse with 4+ years of experience in acute care and patient advocacy. Skilled in emergency triage, EHR documentation, and administering medications safely.",
@@ -35,23 +34,21 @@ const PROFESSIONS_DATA: Record<string, { title: string; summary: string; skills:
   }
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ profession: string }> }): Promise<Metadata> {
-  const { profession } = await params;
-  const data = PROFESSIONS_DATA[profession];
+export async function generateMetadata({ params }) {
+  const data = PROFESSIONS_DATA[params.profession];
   if (!data) return { title: "CV Examples | Lumina CV" };
 
   return {
     title: `${data.title} | Lumina CV`,
     description: `Copy and customize our free ${data.title}. ATS-friendly layout ready to download as PDF in seconds.`,
     alternates: {
-      canonical: `https://luminacv.net{profession}`,
+      canonical: `https://luminacv.net{params.profession}`,
     }
   };
 }
 
-export default async function ProfessionCVPage({ params }: { params: Promise<{ profession: string }> }) {
-  const { profession } = await params;
-  const data = PROFESSIONS_DATA[profession];
+export default function ProfessionCVPage({ params }) {
+  const data = PROFESSIONS_DATA[params.profession];
 
   if (!data) {
     return <div className="p-10 text-center text-white">CV Template not found.</div>;
