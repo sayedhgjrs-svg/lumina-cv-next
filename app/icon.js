@@ -23,7 +23,6 @@ export default function Icon() {
           position: 'relative',
         }}
       >
-        {/* حرف L يعبر عن Lumina */}
         <span
           style={{
             color: '#ffffff',
@@ -35,8 +34,6 @@ export default function Icon() {
         >
           L
         </span>
-
-        {/* نقطة خضراء مائلة للأزرق تعبر عن الإنجاز والاحترافية */}
         <div
           style={{
             width: 16,
