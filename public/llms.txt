@@ -1,0 +1,17 @@
+# Lumina CV
+
+> أداة مجانية 100% عبر الإنترنت لإنشاء سيرة ذاتية احترافية باللغتين العربية والإنجليزية متوافقة مع أنظمة تتبع المتقدمين (ATS) بدون تسجيل حساب وبدون علامة مائية.
+
+Lumina CV is a free, instant online resume builder and career toolkit designed for job seekers and fresh graduates. Users can build Arabic and English CVs, check ATS compatibility, merge PDF certificates, and generate HR cover emails with zero fees and no registration required.
+
+## الأدوات والصفحات المتاحة (Tools & Pages)
+- [منشئ السيرة الذاتية](https://luminacv.net): تصميم CV احترافي عربي وإنجليزي بدون علامة مائية.
+- [اختبار القبول (ATS)](https://luminacv.net): فحص السيرة الذاتية للتأكد من اجتيازها لأنظمة فرز الشركات.
+- [ركن حديثي التخرج](https://luminacv.net): قوالب ونصائح مخصصة لمن ليس لديهم خبرة سابقة.
+- [استوديو PDF والعلامة المائية](https://luminacv.net): دمج الشهادات في ملف PDF واحد أو إضافة علامة مائية.
+- [مطور الجمل بالذكاء الاصطناعي](https://luminacv.net): تحويل الجمل العادية إلى صياغة احترافية مقنعة.
+- [صانع رسالة الإيميل للـ HR](https://luminacv.net): كتابة رسالة تقديم احترافية للإرسال عبر البريد الإلكتروني.
+- [حاسبة الراتب ومحول العملات ومولد QR](https://luminacv.net): حساب صافي المرتب وإنشاء رمز QR لبورتفوليو الأعمال.
+
+## للتواصل (Contact)
+- البريد الإلكتروني: sayedaa098@gmail.com
