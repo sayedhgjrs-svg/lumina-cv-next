@@ -11,6 +11,9 @@ const cairo = Cairo({ subsets: ["arabic", "latin"] });
 
 export const metadata = {
   metadataBase: new URL("https://luminacv.net"),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "عمل سيرة ذاتية احترافية مجاناً بدون تسجيل | Lumina CV",
     template: "%s | Lumina CV - أدوات التوظيف الذكية",
@@ -26,17 +29,56 @@ export const metadata = {
     locale: "ar_EG",
     type: "website",
   },
-  verification: {
-    google: "S-rh_-RW8zgz3SAFzh5DJBPRVv0ejYZPQd...",
-  },
 };
 
 export default function RootLayout({ children }) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://luminacv.net",
+        name: "Lumina CV",
+        url: "https://luminacv.net",
+        email: "sayedaa098@gmail.com",
+        description:
+          "منصة مجانية لإنشاء السير الذاتية الاحترافية المتوافقة مع أنظمة ATS باللغتين العربية والإنجليزية بدون تسجيل وبدون علامة مائية.",
+        sameAs: ["https://facebook.com"],
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://luminacv.net",
+        name: "Lumina CV - منشئ السيرة الذاتية الاحترافية",
+        url: "https://luminacv.net",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "All",
+        browserRequirements: "Requires JavaScript",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        featureList: [
+          "منشئ السيرة الذاتية عربي وإنجليزي مجاناً بدون تسجيل",
+          "اختبار القبول في أنظمة الفرز الآلي (ATS)",
+          "استوديو دمج ووضع علامة مائية لملفات PDF",
+          "مطور الجمل بالذكاء الاصطناعي وصانع رسالة الإيميل للـ HR",
+          "حاسبة صافي الراتب ومحول العملات ومولد QR",
+        ],
+      },
+    ],
+  };
+
   return (
     <html lang="ar" dir="rtl">
       <body className={cairo.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Script
           src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
+
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
