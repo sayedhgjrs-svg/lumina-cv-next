@@ -24,11 +24,11 @@ export default function sitemap() {
 
   return [
     ...pages.map((p) => ({
-      url: `${SITE.url}${p}`,
+      url: `${SITE}${p}`,
       lastModified: new Date(),
     })),
     ...ARTICLES.map((a) => ({
-      url: `${SITE.url}/articles/${a.slug}`,
+      url: `${SITE}/articles/${a.slug}`,
       lastModified: new Date(),
     })),
   ];
