@@ -29,6 +29,12 @@ export const metadata = {
     locale: "ar_EG",
     type: "website",
   },
+  verification: {
+    other: {
+      "dfdcf2ffe7bfdb9ecd45641f90067225f26afaa1":
+        "dfdcf2ffe7bfdb9ecd45641f90067225f26afaa1",
+    },
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -78,7 +84,6 @@ export default function RootLayout({ children }) {
         />
         <Script
           src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
-
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
