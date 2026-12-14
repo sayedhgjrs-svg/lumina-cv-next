@@ -83,9 +83,9 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Script
-          src="src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
+          src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
 "
-          strategy="afterInteractive"
+          strategy="afterInteractive
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
