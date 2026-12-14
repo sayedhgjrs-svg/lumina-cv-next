@@ -76,14 +76,15 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="ar" dir="rtl">
-      <body className={cairo.className}>
+    <html lang="ar" dir="rtl" className="overflow-x-hidden">
+      <body className={`${cairo.className} overflow-x-hidden`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <Script
-          src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
+          src="src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
+"
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -101,22 +102,6 @@ export default function RootLayout({ children }) {
           <CookieBanner />
           <Footer />
         </Providers>
-
-        {/* كود إعلان HilltopAds - In-Page Push */}
-        <Script id="hilltopads-inpage-push" strategy="afterInteractive">
-          {`
-            (function(zjl){
-            var d = document,
-                s = d.createElement('script'),
-                l = d.currentScript || d.scripts[d.scripts.length - 1];
-            s.settings = zjl || {};
-            s.src = "\/\/unfoldedtrade.com\/b\/X\/V.sVdPGwlB0tYgW\/cb\/reemc9CueZhUel\/kJPzTDcj3\/MYz\/A\/2XO\/D\/Ect_NGzYcVzOMKD\/Y\/4mN\/QO";
-            s.async = true;
-            s.referrerPolicy = 'no-referrer-when-downgrade';
-            l.parentNode.insertBefore(s, l);
-            })({})
-          `}
-        </Script>
       </body>
     </html>
   );
