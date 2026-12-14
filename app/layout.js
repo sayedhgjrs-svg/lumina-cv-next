@@ -84,8 +84,10 @@ export default function RootLayout({ children }) {
         />
         <Script
           src="https://googletagmanager.com/gtag/js?id=G-CGJMGF2ES0"
+                      strategy="afterInteractive"
 
-          strategy="afterInteractive
+
+        
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
