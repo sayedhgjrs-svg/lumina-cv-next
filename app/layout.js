@@ -15,25 +15,23 @@ export const metadata = {
     canonical: "/",
   },
   title: {
-    default: "عمل سيرة ذاتية احترافية مجاناً بدون تسجيل | Lumina CV",
-    template: "%s | Lumina CV - أدوات التوظيف الذكية",
+    default:
+      "Lumina CV | Free ATS-Friendly Resume Builder & AI Career Tools - عمل سيرة ذاتية مجاناً",
+    template: "%s | Lumina CV - Free ATS Resume Builder",
   },
   description:
-    "اصنع CV احترافي عربي وإنجليزي متوافق مع أنظمة ATS في دقايق مجاناً. افحص سيرتك الذاتية، ادمج ملفات الـ PDF، واكتب رسالة التقديم بدون علامة مائية وبدون دفع أي رسوم.",
+    "Build a professional ATS-friendly resume in minutes for free without registration. Includes ATS checker, PDF watermark studio, AI bullet improver, and HR email generator. اصنع CV احترافي عربي وإنجليزي مجاناً.",
   openGraph: {
-    title: "كنز مجاني لأي شاب بيدور على شغل! 🚀 | Lumina CV",
+    title:
+      "Lumina CV 🚀 | Free ATS Resume Builder & Smart Career Tools - عمل سيرة ذاتية مجاناً",
     description:
-      "اعمل CV احترافي عربي وإنجليزي، وافحص هل هيعدي من الشركات (ATS) ولا لأ، وادمج شهاداتك في ملف PDF واحد.. ببلاش 100% ومن غير تسجيل!",
+      "Create an ATS-friendly CV in English or Arabic, check your resume score, merge PDFs, and generate HR cover emails — 100% free with no sign-up!",
     url: "https://luminacv.net",
     siteName: "Lumina CV",
-    locale: "ar_EG",
+    locale: "en_US",
+    alternateLocale: ["ar_EG"],
     type: "website",
-  },
-  verification: {
-    other: {
-      "dfdcf2ffe7bfdb9ecd45641f90067225f26afaa1":
-        "dfdcf2ffe7bfdb9ecd45641f90067225f26afaa1",
-    },
+
   },
 };
 
@@ -43,6 +41,7 @@ export default function RootLayout({ children }) {
     "@graph": [
       {
         "@type": "Organization",
+
         "@id": "https://luminacv.net",
         name: "Lumina CV",
         url: "https://luminacv.net",
