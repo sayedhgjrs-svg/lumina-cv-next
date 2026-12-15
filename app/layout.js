@@ -29,11 +29,26 @@ export const metadata = {
     url: "https://luminacv.net",
     siteName: "Lumina CV",
     locale: "en_US",
-    alternateLocale: ["ar_EG"],
+    
+        alternateLocale: ["ar_EG"],
     type: "website",
-
+    images: [
+      {
+        url: "/og-image.jpeg",
+        width: 1200,
+        height: 630,
+        alt: "Lumina CV - Free ATS Resume Builder",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/og-image.jpeg"],
   },
 };
+
+
+  
 
 export default function RootLayout({ children }) {
   const jsonLd = {
