@@ -2,8 +2,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const Ctx = createContext({
-  lang: "ar",
-  L: (a) => a,
+  lang: "en",
+  L: (ar, en) => en || ar,
   setLang: () => {},
   theme: "dark",
   toggleTheme: () => {},
@@ -12,7 +12,8 @@ const Ctx = createContext({
 export const useLang = () => useContext(Ctx);
 
 export default function Providers({ children }) {
-  const [lang, setLangState] = useState("ar");
+  // الإنجليزية هي اللغة الافتراضية للسيرفر والمنصات الأجنبية
+  const [lang, setLangState] = useState("en");
   const [theme, setTheme] = useState("dark");
 
   useEffect(() => {
@@ -38,8 +39,10 @@ export default function Providers({ children }) {
         return;
       }
 
-      const browserLang = navigator.language || navigator.userLanguage || "";
-      if (!browserLang.toLowerCase().startsWith("ar")) {
+      const browserLang = navigator.language || "";
+      if (browserLang.toLowerCase().startsWith("ar")) {
+        setLangState("ar");
+      } else {
         setLangState("en");
       }
     } catch {}
@@ -61,6 +64,14 @@ export default function Providers({ children }) {
     setLangState(newLang);
     try {
       localStorage.setItem("lumina-lang", newLang);
+      // تحديث الرابط في شريط العنوان تلقائيًا لسهولة المشاركة
+      const url = new URL(window.location.href);
+      if (newLang === "ar") {
+        url.searchParams.set("lang", "ar");
+      } else {
+        url.searchParams.delete("lang");
+      }
+      window.history.pushState({}, "", url.toString());
     } catch {}
   };
 
